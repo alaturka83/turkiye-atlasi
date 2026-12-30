@@ -242,7 +242,7 @@ function kagitHTML() {
   .gr{width:100%;display:block;margin:4px 0;max-height:66mm}.kaynak{font-size:10px;color:#666;margin-top:6px}
   .tb{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.tb>div{border:2px dashed #666;border-radius:8px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;break-inside:avoid}.tb h3{grid-column:1/-1;text-align:center}.tb span{border:1.3px solid #333;border-radius:5px;height:13mm;display:grid;place-items:center;font-weight:700;font-size:13px;text-align:center;overflow-wrap:anywhere;line-height:1.05}
   .hk{display:grid;grid-template-columns:repeat(4,1fr)}.hk>div{border:1.3px dashed #666;height:34mm;display:grid;place-items:center;text-align:center;padding:3mm;font-size:16px;break-inside:avoid}.hk .sk{height:27mm}.hk .pl{font-size:30px;border:2.5px solid #111;border-radius:6px;padding:0 10px}.hk small{font-size:14px;font-weight:600}
-  @media print{body{background:#fff}.bar{display:none}.sayfa{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;display:block;page-break-after:always;break-after:page}.sayfa:last-child{page-break-after:auto;break-after:auto}.imz{break-inside:avoid}}
+  @media print{body{background:#fff}.bar{display:none}.sayfa{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;display:block;page-break-after:always;break-after:page}.sayfa:last-child{page-break-after:auto;break-after:auto}.imz{break-inside:avoid;margin-top:2px;padding-top:2px;font-size:11px}.imz img{height:24px}.sayfa h1{margin-top:4px}.sayfa .hr{margin-bottom:6px}}
   </style></head><body><div class="bar"><button onclick="print()">🖨️ Yazdır / PDF olarak kaydet</button></div>${kgTanim()}${S1.join('')}${C.join('')}</body></html>`;
 }
 function kagitAc() {

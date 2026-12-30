@@ -1093,7 +1093,7 @@ html.telefon body.ogrm .kgtur{grid-template-columns:repeat(4,1fr)}html.telefon .
 .syust{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:#0f172a;color:#fff}.syust b{flex:1;text-align:center;font-size:16px}
 .syic{flex:1;min-height:0;overflow:auto}
 @media screen{.syk{zoom:var(--sz,1)}}
-@media print{body.sayfali>*:not(#sayfa){display:none!important}html:has(body.sayfali),body.sayfali,html.mobil body{height:auto;overflow:visible;background:#fff;display:block;position:static}#sayfa{position:static;display:block;background:#fff}.syust{display:none}.syic{overflow:visible}}
+@media print{body.sayfali>*:not(#sayfa){display:none!important}html.sayfali,html.sayfali body,html.mobil body{height:auto;overflow:visible;background:#fff;display:block;position:static}#sayfa{position:static;display:block;background:#fff}.syust{display:none}.syic{overflow:visible}}
 /* il sınırları: açık renkli konu haritalarında, oyunlarda ve komşu illerde de belli olsun */
 #map .il,#map2 .il{stroke:#fff}
 body[data-k="1"] #map .il,body.kriki #map2 .il{stroke:#7c8aa0;stroke-width:.65}
@@ -1112,7 +1112,9 @@ html.mobil #map .hint-ok{animation:blink .4s steps(1) 4 alternate;fill:#22c55e}h
 html.mobil #map .pop,html.mobil #map text.gl{animation:none}
 html.mobil .qcard{transition:none}
 button,a,label,select,input,summary{touch-action:manipulation}
-html.mobil,html.mobil body{overscroll-behavior:none}html.mobil body{position:fixed;inset:0;width:100%;height:auto;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html.mobil,html.mobil body{overscroll-behavior:none}html.mobil body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+/* yalnız ekranda: yazdırırken sabit kalırsa ilk sayfadan sonrası kesilir */
+@media screen{html.mobil body{position:fixed;inset:0;width:100%;height:auto}}
 #map,#map2{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html.telefon .klvhos{width:310px;padding:12px 14px}html.telefon .klvhos .khel,html.telefon .klvhos p{display:none}html.telefon .klvhos>b{font-size:15px;margin:0 30px 8px 0}
 /* çalışma kâğıdı: 33 etkinlik */
