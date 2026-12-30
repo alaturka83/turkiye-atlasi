@@ -2,7 +2,6 @@
 /* ================= SEKMELER & YÖNLENDİRME ================= */
 function setTabs() { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === S.mode)); }
 function setMode(m) {
-  if (m === 'veri') { S.ogr = 'veri'; m = 'ogretmen'; } // veri ekleme öğretmen araçlarında
   if (m === 'konu') { konuPanelAc(); return; } // eski ad: konular artık siyasi haritada
   if (YB) yapbozBitir(false);
   if (!window.FIZ && (m === 'fiziki' || m === 'oyun')) { S.mode = m; setTabs(); yukleniyor(); fizYukle().then(() => setMode(m), yuklemeHata); return; }
@@ -41,7 +40,7 @@ function route() {
 }
 function modRoute(h, prevView) {
   if (YB) yapbozBitir(false);
-  if (h[0] === 'veri') h = ['ogretmen', 'veri']; // eski bağlantı
+  if (h[0] === 'veri') h = ['ogretmen', 'ders']; // kaldırılan aracın eski bağlantısı
   S.view = 'tr'; S.il = null; S.ilce = null; S.game = null; clearInterval(S.timer);
   // #konu/... bağlantıları ve basılmış karekodlar çalışmayı sürdürür
   const m = h[0]; S.mode = m === 'konu' ? 'kesfet' : m; setTabs(); S.ptab = null; S.noktaSel = null;
@@ -59,7 +58,7 @@ function modRoute(h, prevView) {
     if (L) { S.kacik = L.kat; S.kgrp = grupOf(L.kat); if (h[2] && h[2][0] === 'n' && NOKTA[+h[2].slice(1)]) sonra = () => noktaSec(+h[2].slice(1), true); else if (h[2] && IL[+h[2]]) { S.layerSel = +h[2]; sonra = () => highlightSel(S.layerSel); } }
   } else if (m === 'oyun' && h[1] === 'yapboz') sonra = () => yapbozBasla();
   else if (m === 'oyun' && OYUNLAR[h[1]]) sonra = () => oyunBasla(h[1]);
-  else if (m === 'ogretmen' && h[1]) S.ogr = h[1];
+  else if (m === 'ogretmen' && OGR_BOL.some(o => o[0] === h[1])) S.ogr = h[1];
   render();
   if (prevView !== 'tr' || !route.done) animVB(homeBox(), route.done ? 450 : 1);
   route.done = true;
@@ -103,5 +102,4 @@ route();
 if (!HAFIF) setTimeout(koyVeriYukle, 700);
 // çevrimdışı kullanım (yalnızca web sunucusundan açıldığında; dosyadan açınca gerekmez)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
-if (GOMME) { const a = document.createElement('a'); a.className = 'gomlink'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Türkiye Atlası ↗'; const yaz = () => a.href = location.href.replace(/[?&](gom|panel)=1/g, '').replace(/\?&/, '?').replace(/\?(#|$)/, '$1'); yaz(); addEventListener('hashchange', yaz); $('#mapbox').appendChild(a); }
 if (!HAFIF) { try { const c = navigator.hardwareConcurrency, m = navigator.deviceMemory; if (((c && c <= 2) || (m && m <= 2)) && !localStorage.getItem('tatlas_hafif_sor')) { localStorage.setItem('tatlas_hafif_sor', '1'); setTimeout(() => toast('Bu cihaz yavaş görünüyor. Öğretmen › Ayarlar bölümünden hafif modu açabilirsiniz.'), 2500); } } catch (e) { } }

@@ -652,12 +652,6 @@ body.sunum .derskart{width:min(560px,calc(100% - 100px))}body.sunum .derskart h4
 #map .il.cnsec{fill:#f59e0b!important}
 html.ogrenci header,html.ogrenci .bar,html.ogrenci .mapfoot,html.ogrenci aside.kpanel{display:none!important}
 html.ogrenci main{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
-/* ===== gömme (iframe) ===== */
-html.gomme header,html.gomme aside.kpanel,html.gomme .mapfoot .note,html.gomme .bar{display:none!important}
-html.gomme:not(.gommepanel) aside.panel{display:none!important}
-html.gomme main{padding:0!important;gap:0}html.gomme:not(.gommepanel) main{display:flex!important}
-html.gomme .mapcard{flex:1;border-radius:0;padding:0;box-shadow:none;height:100vh!important}html.gomme .mapbox{border-radius:0;aspect-ratio:auto!important;flex:1!important}
-.gomlink{position:absolute;right:10px;bottom:10px;z-index:6;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;text-decoration:none;color:#0f172a}
 @media (max-width:860px){.ogrb{grid-template-columns:repeat(2,1fr)}.derskart{left:4px;right:4px;width:auto;bottom:4px}.kksec{grid-template-columns:1fr}html.ogrenci main{display:flex}}
 @media print{#dersKart{display:none!important}}
 #map.yapboz path.il{stroke:#94a3b8!important;stroke-width:.7}
@@ -950,8 +944,8 @@ body.kriki.snbilgi .krac{max-width:calc(100% - min(400px,32vw) - 40px)}
 @media print{body.kriki .mapbox{aspect-ratio:1/1.05!important}}
 @media (min-width:861px){body.kriki.sunum #map{top:72px;height:calc(50% - 36px)}body.kriki.sunum #map2{top:calc(50% + 36px);height:calc(50% - 36px)}body.kriki.sunum #kr1{bottom:calc(50% - 27px)}
 body.kryan.sunum #map,body.kryan.sunum #map2{top:72px;height:calc(100% - 72px)}body.kryan.sunum #kr1{bottom:8px}}
-/* yedi öğretmen aracı iki satıra sığar */
-.ogrb{grid-template-columns:repeat(4,1fr)!important}.ogrb button small{display:none}.ogrb button b{font-size:12px;line-height:1.2}
+/* beş öğretmen aracı tek satıra sığar */
+.ogrb{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px}.ogrb button{padding:8px 2px}.ogrb button small{display:none}.ogrb button b{font-size:12px;line-height:1.2}
 
 /* ===== yatay telefon: alçak ekran, harita ve panel yan yana ===== */
 @media (min-width:861px) and (max-height:560px){

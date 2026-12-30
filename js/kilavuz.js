@@ -178,7 +178,6 @@ const KLV_SSS = [
   ['Canlı yarışma açılmıyor.', 'Canlı yarışma internet ister. Okul ağında ana adresi (vercel.app) kullanın; olmazsa tahtayı telefonun internetine bağlayıp deneyin. Atlasın geri kalanı internetsiz de çalışır.'],
   ['Bir bilgi yanlış görünüyor.', 'Bilgi panelinin en altındaki <b>🚩 Bu sayfada yanlış bir bilgi mi var?</b> bağlantısıyla bildirebilirsiniz.'],
   ['Arayüzü İngilizce kullanabilir miyim?', 'Evet. <b>Öğretmen › Ayarlar › Dil</b> bölümünden English seçin ya da adrese <code>?dil=en</code> ekleyin. Yer adları Türkçe kalır.'],
-  ['Kendi eklediğim haritalar kaybolur mu?', 'Veri Ekle ile oluşturduğunuz katmanlar bu tarayıcıda saklanır. Tarayıcı verilerini silerseniz kaybolabilir; <b>katman dosyası</b> olarak dışa aktarıp yedekleyin.'],
   ['Veriler nereden geliyor?', 'İl/ilçe sınırları ve nüfus: TÜİK, HGM · iklim: MGM · tarım: TÜİK · yükselti: SRTM/GMTED · köyler: OpenStreetMap · komşu ülkeler: Natural Earth. Kaynaklar her sayfanın altında da yazar.']
 ];
 function klvSssHTML(b) {
@@ -303,7 +302,7 @@ function klvYazdir() {
 /* ---------- ilk ziyaret karşılama kartı ---------- */
 function klvKarsila() {
   try { if (localStorage.getItem('tatlas_kilavuz_gordu')) return; } catch (e) { return; }
-  if (GOMME || document.documentElement.classList.contains('ogrenci') || /[?&](katil|kilavuz)=/.test(location.search) || !window.KILAVUZ) return;
+  if (document.documentElement.classList.contains('ogrenci') || /[?&](katil|kilavuz)=/.test(location.search) || !window.KILAVUZ) return;
   const d = document.createElement('div'); d.id = 'klvHos'; d.className = 'klvhos'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Hoş geldiniz');
   d.innerHTML = `<button class="ktx" onclick="klvKarsilandi()" aria-label="Kapat">✕</button><div class="khel">👋</div><b>Türkiye Atlası'na hoş geldiniz!</b><p>Ekranı bir dakikada tanıtalım mı? Resimli kılavuza da istediğiniz an <b>❓ Kılavuz</b> düğmesinden ulaşabilirsiniz.</p>
     <div class="khb"><button class="klvbtn" onclick="klvTur('basla')">▶ Tanıtım turu</button><button class="klvbtn ince" onclick="kilavuzAc()">📖 Kılavuz</button><button class="klvbtn bos" onclick="klvKarsilandi()">Daha sonra</button></div>`;

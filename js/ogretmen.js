@@ -1,16 +1,14 @@
-/* ================= ÖĞRETMEN SEKMESİ: ders modu, çalışma kâğıdı, karekod, canlı yarışma, siteye ekleme, ayarlar ================= */
+/* ================= ÖĞRETMEN SEKMESİ: ders modu, çalışma kâğıdı, karekod, canlı yarışma, ayarlar ================= */
 let SON_HASH = '';
 const OGR_BOL = [
   ['ders', '🎓', 'Ders modu', 'Adım adım hazır anlatımlar'],
   ['kagit', '📝', 'Çalışma kâğıdı', 'A4, cevap anahtarlı'],
   ['canli', '📱', 'Canlı yarışma', 'Öğrenciler telefondan katılır'],
   ['karekod', '🔳', 'Karekod', 'Kitaplar ve panolar için'],
-  ['gom', '🧩', 'Siteye ekle', 'Menüsüz harita kodu'],
-  ['veri', '➕', 'Veri Ekle', 'Kendi konunuzu oluşturun'],
   ['ayar', '⚙️', 'Ayarlar', 'Hafif mod, ses, dil, tahta testi']
 ];
 function panelOgretmen() {
-  const b = S.ogr || 'ders';
+  const b = OGR_BOL.some(o => o[0] === S.ogr) ? S.ogr : 'ders';
   const seg = `<div class="ogrb">${OGR_BOL.map(o => `<button class="${o[0] === b ? 'on' : ''}" onclick="S.ogr='${o[0]}';panel()"><span>${o[1]}</span><b>${o[2]}</b><small>${o[3]}</small></button>`).join('')}</div>`;
   let body = '';
   if (b === 'ders') body = `<p class="sub" style="margin:0 0 10px">Ders seçin; harita her adımda kendiliğinden doğru yere gider. Akıllı tahtada <b>Sunum modu</b> ile birlikte kullanın.</p>
@@ -19,8 +17,6 @@ function panelOgretmen() {
   else if (b === 'kagit') body = kagitPanel();
   else if (b === 'canli') body = canliPanel();
   else if (b === 'karekod') body = karekodPanel();
-  else if (b === 'gom') body = gomPanel();
-  else if (b === 'veri') body = veriPanel();
   else body = ayarPanel();
   shell({ over: 'Öğretmen', title: 'Öğretmen araçları', sub: 'Derste ve sınıf dışında kullanabileceğiniz hazır araçlar.', body: seg + body });
   if (b === 'canli' && CN.rol === 'ogretmen') cnOgretmenCiz();
@@ -43,7 +39,7 @@ const KK = { sec: new Set(['', 'fiziki', 'konu/bolge']), ozel: '', ozelAd: '' };
 function karekodPanel() {
   const yerel = /^file:/.test(siteAdresi());
   const cur = gecerliGorunum();
-  return `${yerel ? `<div class="uyari">⚠️ Atlas şu an internetten değil, bu cihazdaki dosyalardan açık. Karekodların telefonda açılması için site internete yüklenmeli ve <code>js/ayar.js</code> dosyasındaki <b>siteAdresi</b> doldurulmalı (ör. https://ilkokul1.com/atlas/).</div>` : ''}
+  return `${yerel ? `<div class="uyari">⚠️ Atlas şu an internetten değil, bu cihazdaki dosyalardan açık. Karekodların telefonda açılması için site internete yüklenmeli ve <code>js/ayar.js</code> dosyasındaki <b>siteAdresi</b> doldurulmalı.</div>` : ''}<p class="sub" style="margin:0 0 10px">Haritada açtığınız sayfayı öğrencinin telefonunda açar. Karekodu tahtaya yansıtın, çalışma kâğıdına ya da panoya koyun; öğrenci kamerasıyla okutunca aynı harita karşısına gelir.</p>
     <h3>Son açtığınız görünüm</h3><div class="kkt">${qrSVG(tamAdres(cur), 120)}<div><code class="kka">${esc(tamAdres(cur))}</code><div class="row" style="margin-top:8px"><button class="btn alt" onclick="kkIndir()">⬇️ PNG indir</button><button class="btn alt" onclick="kopyala(tamAdres(gecerliGorunum()))">🔗 Bağlantıyı kopyala</button></div><p class="muted" style="margin:6px 0 0">Haritada istediğiniz konuyu açıp bu sekmeye dönün; karekod o görünümü açar.</p></div></div>
     ${AYAR.yedekAdres ? `<p class="muted" style="margin:0 0 10px">Açılmazsa yedek adres: <a href="${esc(AYAR.yedekAdres)}" target="_blank" rel="noopener">${esc(AYAR.yedekAdres.replace(/^https?:\/\/|\/$/g, ''))}</a></p>` : ''}
     <h3>Karekod sayfası (A4)</h3><p class="muted" style="margin:0 0 6px">Kitaba ya da panoya basmak için birkaç görünüm seçin.</p>
@@ -66,22 +62,6 @@ function kkSayfa() {
   w.document.close();
 }
 function kopyala(t) { const ok = () => toast('Kopyalandı.'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => prompt('Kopyalayın:', t)); else prompt('Kopyalayın:', t); }
-/* ---------- siteye ekleme (gömme) ---------- */
-const GM = { panel: false, yuk: 560, gor: '@son' };
-function gomKod() {
-  const h = GM.gor === '@son' ? gecerliGorunum() : GM.gor;
-  const u = siteAdresi() + '?gom=1' + (GM.panel ? '&panel=1' : '') + (h ? '#' + h : '');
-  return `<iframe src="${u}" width="100%" height="${GM.yuk}" style="border:0;border-radius:12px;max-width:100%" loading="lazy" allowfullscreen title="Türkiye Atlası"></iframe>`;
-}
-function gomPanel() {
-  return `<p class="sub" style="margin:0 0 10px">ilkokul1.com yazılarına ya da başka bir sayfaya yalnızca haritayı ekleyin. Üst menü gizlenir; harita seçtiğiniz konuda açılır.</p>
-    <label class="f" for="gmG">Açılacak görünüm</label><select id="gmG" onchange="GM.gor=this.value;panel()"><option value="@son">Son açtığım görünüm (${esc(gecerliGorunum() || 'Siyasi harita')})</option>${HAZIR_LINK().map(([h, a]) => `<option value="${h}" ${GM.gor === h ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
-    <div class="gayar" style="margin-top:10px"><div class="ayar"><label>Yan panel</label><div class="opt"><button class="${!GM.panel ? 'on' : ''}" onclick="GM.panel=false;panel()">Yalnız harita</button><button class="${GM.panel ? 'on' : ''}" onclick="GM.panel=true;panel()">Panelli</button></div></div>
-    <div class="ayar"><label>Yükseklik</label><div class="opt">${[420, 560, 720].map(v => `<button class="${GM.yuk === v ? 'on' : ''}" onclick="GM.yuk=${v};panel()">${v}</button>`).join('')}</div></div></div>
-    <label class="f" for="gmK">Sayfaya eklenecek kod</label><textarea id="gmK" readonly onclick="this.select()" style="height:96px;font-family:monospace;font-size:12px">${esc(gomKod())}</textarea>
-    <div class="row" style="margin-top:8px"><button class="btn" onclick="kopyala(gomKod())">📋 Kodu kopyala</button><a class="btn alt" href="${esc(gomKod().match(/src="([^"]+)"/)[1])}" target="_blank" rel="noopener">👁️ Önizle</a></div>
-    <p class="muted" style="margin-top:8px">WordPress'te yazıya "Özel HTML" bloğu ekleyip kodu yapıştırın.${/^file:/.test(siteAdresi()) ? ' Kodun çalışması için site internete yüklenmeli ve js/ayar.js içindeki siteAdresi doldurulmalı.' : ''}</p>`;
-}
 /* ---------- ayarlar ve tahta testi ---------- */
 function hafifDegis() { try { localStorage.setItem('tatlas_hafif', HAFIF ? '0' : '1'); } catch (e) { } location.reload(); }
 function tahtaBilgi() {
@@ -94,7 +74,7 @@ function tahtaBilgi() {
     <tr><td>Türkçe ses</td><td>${SES.var ? (sesYok() ? 'Bulunamadı' : 'Var') : 'Desteklenmiyor'}</td></tr><tr><td>Öneri</td><td>${yavas || eski ? '<b>Hafif modu açın.</b>' : 'Normal mod uygun.'}</td></tr></table>`;
 }
 function ayarPanel() {
-  return `<h3 style="margin-top:0">Görünüm</h3>
+  return `<p class="sub" style="margin:0 0 12px">Bu ayarlar yalnızca bu cihazdaki tarayıcıyı etkiler; başka öğretmenlerin ekranını değiştirmez.</p><h3 style="margin-top:0">Görünüm</h3>
     <label class="kmac"><input type="checkbox" ${HAFIF ? 'checked' : ''} onchange="hafifDegis()"> 🐢 Hafif mod (akıllı tahta ve eski bilgisayarlar için: animasyonlar kapanır, köy verisi önceden yüklenmez)</label>
     <label class="kmac"><input type="checkbox" ${SES.oku ? 'checked' : ''} onchange="okumaDegis()"> 🗣️ Oyun sorularını ve ders adımlarını sesli oku</label>
     <label class="kmac"><input type="checkbox" ${SFX.on ? 'checked' : ''} onchange="sesAyarDegis()"> 🔊 Ses efektleri (dokunma, doğa ve oyun sesleri)</label>
@@ -102,6 +82,6 @@ function ayarPanel() {
     <h3>Dil / Language</h3><div class="opt">${['tr', 'en'].map(k => `<button class="${DIL.kod === k ? 'on' : ''}" onclick="dilSec('${k}')">${k === 'tr' ? '🇹🇷 Türkçe' : '🇬🇧 English'}</button>`).join('')}</div>
     <h3>Tahta testi</h3><p class="muted" style="margin:0 0 6px">Bu bilgisayarın / tahtanın özellikleri:</p>${tahtaBilgi()}
     <div class="row" style="margin-top:10px"><button class="btn alt" onclick="seslendir('Merhaba, ses denemesi.')">🔊 Ses dene</button><button class="btn alt" onclick="sunumAc()">📽️ Sunum modunu dene</button></div>
-    <h3>Veri</h3><p class="muted" style="margin:0">Skor tablosu, takım adları ve kendi katmanlarınız bu tarayıcıda saklanır.</p>
+    <h3>Skorlar</h3><p class="muted" style="margin:0">Skor tablosu ve takım adları yalnızca bu tarayıcıda saklanır.</p>
     <div class="row" style="margin-top:8px"><button class="btn alt" onclick="skorSifirla()">🏆 Skor tablosunu sıfırla</button></div>`;
 }

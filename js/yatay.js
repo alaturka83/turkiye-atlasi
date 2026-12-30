@@ -1,11 +1,11 @@
 /* ================= TELEFON VE TABLET: YATAY EKRAN =================
    Dokunmatik telefon ve tablette atlas yalnız yatay kullanılır (Android uygulamasındaki gibi).
    Dik tutulunca "yatay çevirin" ekranı çıkar; yan çevrilince harita ve panel yan yana sığacak genişlikte çizilir.
-   Bilgisayar, akıllı tahta, gömme (iframe) ve Android uygulaması etkilenmez. index.html içinde en başta yüklenir. */
+   Bilgisayar, akıllı tahta ve Android uygulaması etkilenmez. index.html içinde en başta yüklenir. */
 (function () {
   const kok = document.documentElement, ara = location.search;
   if (/[?&]katil\b/.test(ara)) kok.classList.add('ogrenci', 'katiliyor'); // giriş ekranı gelene kadar harita görünmesin
-  if (window.AtlasAndroid || /[?&]gom=1/.test(ara) || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+  if (window.AtlasAndroid || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
   const V = document.querySelector('meta[name=viewport]'), uzun = Math.max(screen.width, screen.height), kisa = Math.min(screen.width, screen.height);
   // ekranın kendi yönü esas alınır: klavye açılınca pencere basıklaşsa da yön değişmiş sayılmaz
   const dik = () => screen.orientation && screen.orientation.type ? /^portrait/.test(screen.orientation.type) : matchMedia('(orientation:portrait)').matches;

@@ -177,7 +177,6 @@ async function koyDeposuYukle() {
   const H = await DB.hepsi(); let n = 0;
   for (const k in H) { if (H[k] && H[k].liste) { KOY[k] = KOY[k] || H[k]; koyIndeksEkle(+k, H[k]); n++; } }
   KOY_PAKET.ilce = n; KOY_PAKET.yer = KOYIDX.length;
-  if (S.mode === 'ogretmen' && S.ogr === 'veri') panel();
 }
 
 /* ---- veri çekme ---- */
@@ -273,57 +272,7 @@ function hedefKoy(i) {
   if (j >= 0) koySec(j, true);
 }
 
-/* ---- çevrimdışı paket ---- */
-const KOY_PAKET = { ilce: 0, yer: 0, calisiyor: false, mesaj: '' };
-async function ilPaketi(p) {
-  const box = kutuLL(IL[p].bb, .2);
-  const v = await overpass(yerSorgu(box), 30000);
-  const ids = ILCELERI[p].map(z => z.i), G = veriAyikla(v.elements, ids);
-  for (const i of ids) { KOY[i] = G[i]; await DB.set(i, G[i]); koyIndeksEkle(i, G[i]); }
-  sinirEkle(ids, box);
-  return ids.reduce((a, i) => a + G[i].liste.length, 0);
-}
-async function paketIndir(hepsi) {
-  if (KOY_PAKET.calisiyor) return;
-  const iller = hepsi ? ILS.map(x => x.p) : [+($('#pIl') || {}).value || 0].filter(Boolean);
-  if (!iller.length) { toast('Bir il seçin.'); return; }
-  KOY_PAKET.calisiyor = true; KOY_PAKET.dur = false; let top = 0, hata = 0;
-  for (let n = 0; n < iller.length; n++) {
-    if (KOY_PAKET.dur) break;
-    KOY_PAKET.mesaj = `${IL[iller[n]].a} indiriliyor… (${n + 1}/${iller.length})`; KOY_PAKET.oran = n / iller.length; paketDurum();
-    try { top += await ilPaketi(iller[n]); } catch (e) { hata++; }
-    if (hepsi) await new Promise(r => setTimeout(r, 1500));
-  }
-  KOY_PAKET.calisiyor = false; KOY_PAKET.oran = 1;
-  KOY_PAKET.mesaj = `${top.toLocaleString('tr-TR')} yerleşim kaydedildi${hata ? `, ${hata} il indirilemedi (tekrar deneyin)` : ''}.`;
-  KOY_PAKET.ilce = Object.values(KOY).filter(d => d && d.durum === 'tamam').length; KOY_PAKET.yer = KOYIDX.length;
-  if (S.mode === 'ogretmen' && S.ogr === 'veri') panel(); else toast(KOY_PAKET.mesaj);
-}
-function paketDurum() { const m = $('#pMsg'); if (m) m.innerHTML = `<div class="progress"><i style="width:${(KOY_PAKET.oran || 0) * 100}%"></i></div>${esc(KOY_PAKET.mesaj)}`; }
-async function paketDisa() {
-  const H = await DB.hepsi(); const o = {};
-  for (const k in H) if (H[k] && H[k].liste) { const { _v, ...d } = H[k]; o[k] = d; }
-  if (!Object.keys(o).length) { toast('Henüz kayıtlı köy verisi yok.'); return; }
-  dlBlob(new Blob([JSON.stringify({ tur: 'turkiye-atlasi-koy', v: 1, tarih: new Date().toISOString(), ilce: o })], { type: 'application/json' }), 'koy_paketi.json');
-}
-function paketIce(inp) {
-  const f = inp.files[0]; if (!f) return;
-  f.text().then(async t => {
-    try { const J = JSON.parse(t); let n = 0; for (const k in J.ilce) { await DB.set(+k, J.ilce[k]); KOY[k] = J.ilce[k]; koyIndeksEkle(+k, J.ilce[k]); n++; } KOY_PAKET.ilce = Object.keys(KOY).length; KOY_PAKET.yer = KOYIDX.length; toast(`${n} ilçenin köy verisi yüklendi.`); panel(); }
-    catch (e) { toast('Dosya okunamadı.'); }
-  });
-}
-async function paketSil() { if (!confirm('Kayıtlı tüm köy verileri bu tarayıcıdan silinsin mi?')) return; await DB.sil(); for (const k in KOY) delete KOY[k]; KOYIDX = []; KOY_PAKET.ilce = 0; KOY_PAKET.yer = 0; panel(); }
-function paketHTML() {
-  return `<h3 style="margin-top:24px">Çevrimdışı köy paketi</h3>
-  <p>Köy ve mahalleler internetten (OpenStreetMap) yüklenir ve bu tarayıcıya kaydedilir. Bir kez indirdiğiniz iller internet olmadan da açılır, arama kutusunda da çıkar.</p>
-  <div class="tiles" style="margin-bottom:10px">${tile('Kayıtlı ilçe', KOY_PAKET.ilce + ' / 973')}${tile('Kayıtlı yerleşim', KOY_PAKET.yer.toLocaleString('tr-TR'))}</div>
-  <div class="row" style="flex-wrap:nowrap"><select id="pIl" style="flex:1"><option value="">İl seçin…</option>${[...ILS].sort((a, b) => a.a.localeCompare(b.a, 'tr')).map(x => `<option value="${x.p}">${x.a}</option>`).join('')}</select><button class="btn" onclick="paketIndir(false)">⬇️ İli indir</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn alt" onclick="paketIndir(true)">🗺️ Tüm Türkiye'yi indir</button>${KOY_PAKET.calisiyor ? '<button class="btn alt" onclick="KOY_PAKET.dur=true">Durdur</button>' : ''}</div>
-  <div id="pMsg" class="muted" style="margin-top:8px">${KOY_PAKET.mesaj ? (KOY_PAKET.calisiyor ? `<div class="progress"><i style="width:${(KOY_PAKET.oran || 0) * 100}%"></i></div>` : '') + esc(KOY_PAKET.mesaj) : 'Tüm Türkiye yaklaşık 10–15 dakika sürer; bu sırada uygulamayı kullanmaya devam edebilirsiniz.'}</div>
-  <div class="row" style="margin-top:10px"><button class="btn alt" onclick="paketDisa()">💾 Paketi dosyaya kaydet</button><label class="btn alt">📂 Paket dosyası yükle<input type="file" accept=".json" style="display:none" onchange="paketIce(this)"></label><button class="btn alt" onclick="paketSil()">🗑️</button></div>
-  <p class="muted" style="margin-top:8px">Paketi dosyaya kaydedip okuldaki bilgisayara "Paket dosyası yükle" ile aktarabilirsiniz; orada internet gerekmez.</p>`;
-}
+const KOY_PAKET = { ilce: 0, yer: 0 };
 
 /* ---- çevrimiçi köy araması ---- */
 async function koyAraCevrimici(q) {

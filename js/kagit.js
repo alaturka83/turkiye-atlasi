@@ -84,7 +84,7 @@ function kagitHTML() {
   .alt{font-size:10px;color:#666;margin-top:8px}
   @media print{body{background:#fff}.bar{display:none}.sayfa{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}.anahtar{page-break-before:always}}
   </style></head><body><div class="bar"><button class="p" onclick="print()">🖨️ Yazdır / PDF olarak kaydet</button><span>Yazdırma penceresinde "PDF olarak kaydet" seçerek dosya olarak da alabilirsiniz.${KG.cevap ? ' Cevap anahtarı ikinci sayfadadır.' : ''}</span></div>
-  <section class="sayfa">${ust}<div class="hr">${kgHarita(I, false)}</div>${tablo}<div class="alt">Türkiye Atlası · ilkokul1.com</div></section>${anahtar}</body></html>`;
+  <section class="sayfa">${ust}<div class="hr">${kgHarita(I, false)}</div>${tablo}<div class="alt">Türkiye Atlası</div></section>${anahtar}</body></html>`;
 }
 function kagitAc() {
   const uret = () => {

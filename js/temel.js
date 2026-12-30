@@ -47,9 +47,6 @@ const R_ILCE_NF = (() => { const s = [...ILCE].sort((a, b) => (b.nf || 0) - (a.n
 const TOPLAM_NUF = ILS.reduce((a, b) => a + b.nf, 0);
 
 /* ================= KATMANLAR ================= */
-let USER_LAYERS = [];
-try { USER_LAYERS = JSON.parse(localStorage.getItem('tatlas_layers') || '[]'); } catch (e) { USER_LAYERS = []; }
-function saveLayers() { try { localStorage.setItem('tatlas_layers', JSON.stringify(USER_LAYERS)); } catch (e) { toast('Tarayıcı kaydı yapılamadı (veriler bu oturumda kalır).'); } }
 
 function builtinLayers() {
   const L = [];
@@ -171,7 +168,7 @@ function ilEkonomi(p) {
     + `<div class="src">Tarım, sanayi ve el sanatları listeleri öne çıkan illeri gösteren genel bilgilerdir. Maden, enerji, ulaşım, turizm ve doğa noktaları genel derlemedir; tam liste değildir.</div>`;
 }
 let LAYERS = [];
-function allLayers() { LAYERS = builtinLayers().concat(USER_LAYERS.map(u => ({ ...u, kat: 'Benim katmanlarım', tip: 'sayi', user: true }))); return LAYERS; }
+function allLayers() { LAYERS = builtinLayers(); return LAYERS; }
 allLayers();
 const SEQ = ['#e6f4ef', '#bfe5d6', '#8fd0b9', '#5fb69b', '#3a9a7e'];
 function layerColorFn(L) {
