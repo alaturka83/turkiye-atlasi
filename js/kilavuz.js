@@ -310,7 +310,8 @@ function klvKarsila() {
   const d = document.createElement('div'); d.id = 'klvHos'; d.className = 'klvhos'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Hoş geldiniz');
   d.innerHTML = `<button class="ktx" onclick="klvKarsilandi()" aria-label="Kapat">✕</button><div class="khel">👋</div><b>Türkiye Atlası'na hoş geldiniz!</b><p>Ekranı bir dakikada tanıtalım mı? Resimli kılavuza da istediğiniz an <b>❓ Kılavuz</b> düğmesinden ulaşabilirsiniz.</p>
     <div class="khb"><button class="klvbtn" onclick="klvTur('basla')">▶ Tanıtım turu</button><button class="klvbtn ince" onclick="kilavuzAc()">📖 Kılavuz</button><button class="klvbtn bos" onclick="klvKarsilandi()">Daha sonra</button></div>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); $('#map').addEventListener('pointerdown', () => { if ($('#klvHos')) klvKarsilandi(); }, { once: true });
+  if (document.documentElement.classList.contains('telefon')) setTimeout(() => { const h = $('#klvHos'); if (h && !document.documentElement.classList.contains('dikey')) h.remove(); }, 9000); // küçük ekranda haritayı kapatmasın
 }
 
 /* ---------- klavye ---------- */

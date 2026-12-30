@@ -50,7 +50,9 @@
   // dönüş bitene kadar ölçü birkaç kez değişebilir
   const sonra = () => { uygula(); [120, 350, 800].forEach(t => setTimeout(uygula, t)); };
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', sonra);
-  addEventListener('orientationchange', sonra); addEventListener('resize', uygula); document.addEventListener('fullscreenchange', sonra);
+  // iPhone: dönünce ya da klavye kapanınca sayfa kaymış kalabiliyor, dokunulan yer şaşıyordu
+  const basa = () => { if (scrollX || scrollY) scrollTo(0, 0); }; addEventListener('focusout', () => setTimeout(basa, 80));
+  addEventListener('orientationchange', () => { sonra(); setTimeout(basa, 400); }); addEventListener('resize', uygula); document.addEventListener('fullscreenchange', sonra);
   // tam ekran ve yön kilidi: Android tarayıcılarında var, iPhone'da yok
   const tamVar = () => kok.requestFullscreen && document.fullscreenEnabled;
   async function tamEkran() {

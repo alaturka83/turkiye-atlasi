@@ -161,7 +161,9 @@ async function cnUyanik(ac) {
   CN.uyanik = ac;
   try { if (ac && !cnUyK && navigator.wakeLock && document.visibilityState === 'visible') { cnUyK = await navigator.wakeLock.request('screen'); cnUyK.addEventListener('release', () => { cnUyK = null; }); } else if (!ac && cnUyK) { await cnUyK.release(); } } catch (e) { cnUyK = null; }
 }
-document.addEventListener('visibilitychange', () => { if (CN.uyanik && document.visibilityState === 'visible') cnUyanik(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') { CN.gizli = Date.now(); return; } if (CN.uyanik) cnUyanik(true); if (CN.gizli && Date.now() - CN.gizli > 3000) cnTazele(); });
+addEventListener('online', () => cnTazele());
+function cnTazele() { if (CN.rol && CN.ab.length && window.BULUT && BULUT.tazele) BULUT.tazele().catch(() => { }); }
 /* ---------- öğrenci (?katil=KOD) ---------- */
 // adın başına konan resim: hepsi uygulamanın kendi simgesi, her cihazda aynı görünür
 const CN_RESIM = ['🐑', '🐔', '🐠', '🦇', '🐄', '🐐', '🌻', '🍉', '🍓', '🚗', '🚢', '⭐'];

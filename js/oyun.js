@@ -169,6 +169,7 @@ function gecmisHTML(G, n) {
   return `<h3 style="margin-top:18px">Son cevaplar</h3><div class="gecmis">${G.gecmis.slice(0, n).map(h => `<div class="${h.ok ? 'ok' : 'no'}"><span>${h.ok ? '✔' : '✘'}</span><span class="nm">${h.metin}</span><b>${h.ok ? '+' + h.puan : h.pas ? 'pas' : '0'}</b></div>`).join('')}</div>`;
 }
 function oyunBasla(k) {
+  if (window.klvKarsilandi && $('#klvHos')) klvKarsilandi(); // karşılama kartı haritayı kapatmasın
   const def = OYUNLAR[k];
   const bolge = def.tumu ? '' : OY.bolge;
   const havuz = bolge ? BOLGELER[bolge].il.map(p => IL[p]) : ILS;
@@ -220,7 +221,8 @@ function haritaYaz(p, cls) {
   gLbl.appendChild(t); setTimeout(() => t.remove(), 1500);
 }
 function gameClick(p, path, ev) {
-  const G = S.game; if (!G || G.kilit || G.bitti) return;
+  const G = S.game; if (!G || G.bitti) return;
+  if (G.kilit) { if (G.gecer && performance.now() > G.gecer) oyunGec(); return; } // cevap görüldükten sonra haritaya dokunan beklemeden sıradaki soruya geçer
   if (G.bolge && !BOLGELER[G.bolge].il.includes(p)) return;
   G.kilit = true; const ok = G.q.dogru.includes(p); const fb = $('#gFb');
   if (G.q.nokta) { const n = G.q.nokta, t = ikonEl(n.ik || noktaIk(n), n.x, n.y, fontSize() * 2.6); t.classList.add('gpin'); gLbl.appendChild(t); setTimeout(() => t.remove(), ok ? 1100 : 2100); }
@@ -248,7 +250,11 @@ function gameClick(p, path, ev) {
     const qc = $('#qcard'); if (qc) { qc.classList.remove('shake'); void qc.offsetWidth; qc.classList.add('shake'); }
   }
   if (G.kisi > 1) G.sira = (G.sira + 1) % G.kisi;
-  setTimeout(() => { document.querySelectorAll('.flash-ok,.flash-bad,.hint-ok,.pop').forEach(e => e.classList.remove('flash-ok', 'flash-bad', 'hint-ok', 'pop')); oyunSonraki(); }, ok ? 900 : 2000);
+  clearTimeout(oyunGec.z); G.gecer = performance.now() + (ok ? 300 : 700); oyunGec.G = G; oyunGec.z = setTimeout(oyunGec, ok ? 750 : 1900);
+}
+function oyunGec() {
+  clearTimeout(oyunGec.z); if (!S.game || S.game !== oyunGec.G) return; S.game.gecer = 0;
+  document.querySelectorAll('.flash-ok,.flash-bad,.hint-ok,.pop').forEach(e => e.classList.remove('flash-ok', 'flash-bad', 'hint-ok', 'pop')); gLbl.querySelectorAll('.gl,.gpin').forEach(t => t.remove()); oyunSonraki();
 }
 function oyunBitir() { S.game = null; clearInterval(S.timer); S.mode = 'oyun'; render(); animVB(homeBox()); }
 function konfeti() {

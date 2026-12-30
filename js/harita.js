@@ -129,7 +129,7 @@ function legendHTML(L) {
 function fmtShort(v) { if (v === undefined) return ''; if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' mn'; if (Math.abs(v) >= 1e4) return Math.round(v / 1e3).toLocaleString('tr-TR') + ' bin'; return (+v).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
 
 /* ================= GÖRÜNÜM (viewBox) ================= */
-function setVB(v) { VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); rescaleLabels(); }
+function setVB(v) { if (AKIS) AKIS.dur(); VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); rescaleLabels(); }
 // sunumda bilgi kartının kapladığı genişlik (px): harita kalan alana sığdırılır
 function sagBosluk() { if (typeof SN === 'undefined' || !SN.acik || !SN.panel || darMi()) return 0; const k = $('#snPanel'); return k ? Math.min(svg.clientWidth * .6, k.offsetWidth * (window.MOBIL_Z || 1) + 22) : 0; }
 function fitBox(b, pad = .08) {
@@ -139,7 +139,24 @@ function fitBox(b, pad = .08) {
   if (w / h < r) { const nw = h * r; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / r; y0 -= (nh - h) / 2; h = nh; }
   return [x0, y0, ek ? w * W / (W - ek) : w, h];
 }
+/* Telefon ve tablette harita hareketi: her karede yeniden çizmek (özellikle iPhone'da) dokunmaları geciktirir.
+   Hareket boyunca hazır görüntü ekran kartında kaydırılıp büyütülür, harita yalnız bir kez yeniden çizilir. */
+const EKRANK = document.documentElement.classList.contains('mobil') || !!window.AtlasAndroid;
+let AKIS = null; // süren hareket: { dur() }
+const akisVar = () => EKRANK && !krAktif();
+function kutuOlcu(v) { const W = svg.clientWidth || 1, H = svg.clientHeight || 1, k = Math.min(W / v[2], H / v[3]); return { k, ox: (W - v[2] * k) / 2, oy: (H - v[3] * k) / 2 }; }
+function akisGit(t, ms) {
+  if (AKIS) AKIS.dur();
+  const a = [...VB], A = kutuOlcu(a), B = kutuOlcu(t), k = B.k / A.k, x = (a[0] - t[0]) * B.k + B.ox - k * A.ox, y = (a[1] - t[1]) * B.k + B.oy - k * A.oy;
+  const yaz = (q, tx, ty) => `matrix(${q},0,0,${q},${tx},${ty})`, st = svg.style, buyu = k >= 1;
+  if (!buyu) setVB(t); // uzaklaşırken yeni görünüm önce çizilir, sonra yerine oturur; kenarlar boş kalmaz
+  st.transformOrigin = '0 0'; st.willChange = 'transform'; st.transition = 'none'; st.transform = buyu ? 'none' : yaz(1 / k, -x / k, -y / k);
+  svg.getBoundingClientRect(); st.transition = `transform ${ms}ms cubic-bezier(.4,0,.2,1)`; st.transform = buyu ? yaz(k, x, y) : yaz(1, 0, 0);
+  const bit = () => { clearTimeout(z); AKIS = null; st.transition = st.transform = st.willChange = ''; }, z = setTimeout(() => { bit(); if (buyu) setVB(t); }, ms);
+  AKIS = { dur() { bit(); if (buyu) { VB = t; } } };
+}
 function animVB(t, ms = 450) {
+  if (akisVar() && ms >= 60 && !HAFIF && t[2] > 0) { if (route.done && ms >= 200) { const k = t[2] / VB[2]; if (k < .72) SFX.zum(true); else if (k > 1.38) SFX.zum(false); } cancelAnimationFrame(animVB.r); akisGit(t, Math.min(ms, 420)); return; }
   const s = [...VB], t0 = performance.now();
   cancelAnimationFrame(animVB.r);
   if (HAFIF) ms = 1;
@@ -170,25 +187,44 @@ function kilitDegis() {
   drag = null; pinch = null; SFX.tik(); kilitYaz();
   toast(KILIT ? 'Harita sabitlendi. Yakınlaştırmak için + ve − düğmelerini kullanın.' : 'Kilit açıldı. Haritayı sürükleyip yakınlaştırabilirsiniz.');
 }
-// kilitliyken parmak dokunurken biraz kaysa bile dokunuş sayılır (küçük çocuklar için)
-let kDok = null, kTik = 0;
-svg.addEventListener('click', () => { kTik = performance.now(); }, true);
-svg.addEventListener('pointerdown', e => { kDok = KILIT && e.isTrusted && e.isPrimary && e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, t: performance.now(), h: e.target } : null; });
+/* Dokunma: parmak kalkar kalkmaz sayılır. Tarayıcının geç gelen ya da hiç gelmeyen "click" olayı beklenmez (iPhone, akıllı tahta).
+   Parmak biraz kaysa da dokunuş sayılır; harita sabitken pay daha geniştir. */
+let kDok = null, kSon = -1e9; const dokPay = () => (KILIT ? 32 : 13) * Math.max(1, window.MOBIL_Z || 1);
+svg.addEventListener('click', e => { if (e.isTrusted && performance.now() - kSon < 700) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+svg.addEventListener('pointerdown', e => { if (AKIS) { const v = AKIS; v.dur(); setVB(VB); } kDok = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), h: e.target } : null; });
 svg.addEventListener('pointerup', e => {
-  const k = kDok; kDok = null; if (!k || !e.isTrusted || ptrs.size > 1) return;
-  const u = Math.hypot(e.clientX - k.x, e.clientY - k.y), s = performance.now();
-  if (u > 32 || s - k.t > 900) return;
-  setTimeout(() => { if (kTik < k.t && k.h.isConnected) k.h.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: k.x, clientY: k.y })); }, 60);
+  const k = kDok; kDok = null; if (!k || e.pointerType !== 'touch' || ptrs.size > 1 || YB) return;
+  const s = performance.now(); if (Math.hypot(e.clientX - k.x, e.clientY - k.y) > dokPay() || s - k.t > 900 || !k.h.isConnected) return;
+  kSon = s; moved = false; k.h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: k.x, clientY: k.y }));
 });
 svg.addEventListener('wheel', e => { e.preventDefault(); if (KILIT) return; zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 const ptrs = new Map(); let drag = null, moved = false, pinch = null;
-svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vb: [...VB] }; else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; drag = null; } });
+svg.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vb: [...VB], pay: e.pointerType === 'touch' ? dokPay() : 5 };
+  else if (ptrs.size === 2) { hareketBitir(); kDok = null; const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect(); pinch = { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, l: r.left, u: r.top }; drag = null; }
+});
+// parmak hareketi: telefonda hazır görüntü kaydırılır (HRK), parmak kalkınca harita bir kez çizilir
+let HRK = null, hrkR = 0;
+function hareketCiz() { if (hrkR) return; hrkR = requestAnimationFrame(() => { hrkR = 0; if (HRK) { svg.style.transformOrigin = '0 0'; svg.style.willChange = 'transform'; svg.style.transform = `matrix(${HRK.q},0,0,${HRK.q},${HRK.x},${HRK.y})`; } }); }
+function hareketBitir() {
+  const h = HRK; if (!h) return; HRK = null; cancelAnimationFrame(hrkR); hrkR = 0; svg.style.transform = svg.style.willChange = '';
+  const A = kutuOlcu(VB), k = A.k * h.q; setVB([VB[0] - (h.q * A.ox + h.x - A.ox) / k, VB[1] - (h.q * A.oy + h.y - A.oy) / k, VB[2] / h.q, VB[3] / h.q]);
+}
 svg.addEventListener('pointermove', e => {
   if (KILIT || !ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.d / d); pinch.d = d; moved = true; return; }
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) moved = true; if (moved) { const m = svg.getScreenCTM(); setVB([drag.vb[0] - dx / m.a, drag.vb[1] - dy / m.d, VB[2], VB[3]]); hideTip(); } }
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); moved = true;
+    if (akisVar()) { const q = Math.min(VB[2] / 3, Math.max(VB[2] / (FULL[2] * 1.6), d / pinch.d)), cx = (a.x + b.x) / 2 - pinch.l, cy = (a.y + b.y) / 2 - pinch.u; HRK = { q, x: cx - q * pinch.x, y: cy - q * pinch.y }; hareketCiz(); return; }
+    zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.d / d); pinch.d = d; return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > drag.pay) moved = true; if (!moved) return; hideTip();
+    if (akisVar()) { HRK = { q: 1, x: dx, y: dy }; hareketCiz(); return; }
+    const m = svg.getScreenCTM(); setVB([drag.vb[0] - dx / m.a, drag.vb[1] - dy / m.d, VB[2], VB[3]]);
+  }
 });
-const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) drag = null; };
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) { if (pinch || !ptrs.size) hareketBitir(); pinch = null; } if (!ptrs.size) drag = null; };
 svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', endPtr); svg.addEventListener('pointerleave', e => { endPtr(e); hideTip(); });
 $('#zIn').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.4); };
 $('#zOut').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.4); };
@@ -253,6 +289,7 @@ svg.addEventListener('focusout', () => { odakYol.style.display = 'none'; });
 const tip = $('#tip');
 function hideTip() { tip.style.display = 'none'; }
 svg.addEventListener('mousemove', e => {
+  if (performance.now() - kSon < 1200) { hideTip(); return; } // dokunmada ipucu kutusu çıkmaz; iPhone'da ilk dokunuşu yutuyordu
   if (drag && moved) return;
   const t = e.target; let h = '';
   if (S.game || CN.rol === 'ogrenci' || cnTahta()) { hideTip(); return; } // oyunda ve canlı yarışmada il adı ipucu olarak çıkmaz
