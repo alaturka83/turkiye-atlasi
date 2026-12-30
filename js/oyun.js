@@ -159,7 +159,7 @@ function panelOyun() {
     body: `<div class="progress"><i style="width:${(G.n - 1) / G.toplam * 100}%"></i></div>${tek}${oyuncular}${kim}
     <div class="qcard" id="qcard" style="--c1:${G.def.bg[0]};--c2:${G.def.bg[1]}">${G.q.kart}</div>
     <div class="fb" id="gFb"></div>
-    <div class="gbtns"><button class="btn alt" onclick="ipucu()" ${G.q.ipucu ? 'disabled' : ''}>💡 İpucu <small>−5</small></button><button class="btn alt" onclick="oyunSonraki(true)">⏭ Pas</button><button class="btn alt" onclick="oyunBitir()">✕ Bitir</button></div>
+    <div class="gbtns"><button class="btn alt" onclick="ipucu()" ${G.q.ipucu ? 'disabled' : ''}>💡 İpucu <small>−5</small></button><button class="btn alt" onclick="oyunSonraki(true)">⏭ Pas</button><button class="btn alt" onclick="oyunBitir()">✕ Bitir</button></div>${kilitDugme()}
     ${gecmisHTML(G, 6)}`
   });
 }

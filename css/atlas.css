@@ -952,3 +952,34 @@ body.kriki.snbilgi .krac{max-width:calc(100% - min(400px,32vw) - 40px)}
 body.kryan.sunum #map,body.kryan.sunum #map2{top:72px;height:calc(100% - 72px)}body.kryan.sunum #kr1{bottom:8px}}
 /* yedi öğretmen aracı iki satıra sığar */
 .ogrb{grid-template-columns:repeat(4,1fr)!important}.ogrb button small{display:none}.ogrb button b{font-size:12px;line-height:1.2}
+
+/* ===== yatay telefon: alçak ekran, harita ve panel yan yana ===== */
+@media (min-width:861px) and (max-height:560px){
+  :root{--hh:46px}
+  .hwrap{gap:10px;padding:0 10px}.logo{font-size:15.5px}.logo small{display:none}.logo .dot{width:28px;height:28px}
+  nav.tabs{padding:3px}nav.tabs button{padding:5px 11px;font-size:13px}nav.tabs button .lbl{display:inline}
+  .search input{height:34px}.search:after{top:21px}.search{flex:0 1 250px}.sres{max-height:calc(100vh - 60px)}
+  .kilbtn{height:34px}.kilbtn .kbt{display:none}
+  main{gap:8px;padding:8px;grid-template-columns:minmax(0,1fr) clamp(310px,35vw,350px)}
+  .mapcard{padding:7px;border-radius:14px}.bar{margin-bottom:6px;min-height:34px;gap:5px}.bar .tb{height:34px;padding:0 9px}
+  .crumb b{font-size:16px}.mapfoot{margin-top:5px;min-height:18px;font-size:11px}.mapfoot .note{display:none}
+  .mapfoot .legend{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+  .zoom{right:6px;top:6px;gap:5px}.zoom button{width:34px;height:34px}
+  aside.panel{border-radius:14px}.ph{padding:9px 14px 0}.ttl{margin:1px 0}.ttl h2{font-size:20px}.pb{padding:11px 14px 14px}
+  .ph .sub{font-size:12px;margin-bottom:6px}
+  .kmkenar{display:none}.tiles .v,.tile b{font-size:15px}
+  body.kriki .krac{font-size:10px;padding:3px 7px;gap:2px 6px}.krac b{font-size:11px;white-space:nowrap}body.kriki .krac i{width:9px;height:9px}
+  /* sunum: ince araç çubuğu, dar bilgi kartı */
+  .sunumbar{top:6px;padding:4px 5px;gap:4px;flex-wrap:nowrap;border-radius:13px}
+  .sunumbar button{height:36px;min-width:36px;font-size:13px;padding:0 9px}
+  .snpanel{top:6px;right:6px;bottom:6px;width:min(320px,32vw)}
+  body.kriki.sunum #map{top:50px;height:calc(50% - 25px)}body.kriki.sunum #map2{top:calc(50% + 25px);height:calc(50% - 25px)}body.kriki.sunum #kr1{bottom:calc(50% - 19px)}
+  body.kryan.sunum #map,body.kryan.sunum #map2{top:50px;height:calc(100% - 50px)}body.kryan.sunum #kr1{bottom:8px}
+  .derskart{max-height:calc(100% - 16px);overflow:auto;width:min(350px,calc(100% - 60px))}
+}
+
+/* harita kilidi */
+.zoom button.kilitd{display:grid;place-items:center;padding:0;color:#475569}
+.zoom button.kilitd.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.kilitd.genis{width:100%;justify-content:center;gap:8px;margin-top:8px;display:flex;align-items:center}
+.kilitd.genis.on{background:#fef2f2;border-color:#b91c1c;color:#b91c1c}

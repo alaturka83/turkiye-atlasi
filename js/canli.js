@@ -26,10 +26,7 @@ function cnDegisti() { if (CN.rol === 'ogretmen') { if (S.mode === 'ogretmen' &&
 /* ---------- öğretmen ---------- */
 function canliPanel() {
   if (!cnURL()) return `<p>Canlı yarışmada öğrenciler kendi telefonlarından katılır; soru tahtada görünür, öğrenciler haritada ile dokunarak cevap verir, puan tablosu anında oluşur.</p>
-    <div class="uyari">Bu özelliğin çalışması için ücretsiz bir <b>Firebase Realtime Database</b> gerekir (bir kez kurulur):<ol style="margin:6px 0 0;padding-left:18px">
-    <li>console.firebase.google.com adresinde bir proje açın, <b>Realtime Database</b> oluşturun.</li>
-    <li>Kurallar (Rules) sekmesine şunu yapıştırın:<pre>{ "rules": { "odalar": { "$kod": { ".read": true, ".write": true } } } }</pre></li>
-    <li>Veritabanı adresini (https://…firebasedatabase.app) <code>js/ayar.js</code> içindeki <b>databaseURL</b> alanına yazın.</li></ol></div>
+    <div class="uyari">Canlı yarışma bulut bağlantısı kurulunca açılacak. Şimdilik <b>Oyunlar</b> bölümündeki takım yarışmasını kullanabilirsiniz.</div>
     <p class="muted">Öğrencilerden ad dışında bilgi alınmaz; takma ad kullanılması önerilir.</p>`;
   if (CN.rol === 'ogretmen' && CN.kod) return '<div id="cnOgr"></div>';
   const oy = Object.entries(OYUNLAR);

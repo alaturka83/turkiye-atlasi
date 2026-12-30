@@ -49,7 +49,7 @@ function krKur() {
   // hareketler ilk haritaya aktarılır: iki harita hep aynı yeri gösterir
   const kay = e => { const a = m.getBoundingClientRect(), b = svg.getBoundingClientRect(); return { clientX: e.clientX - a.left + b.left, clientY: e.clientY - a.top + b.top }; };
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach(t => m.addEventListener(t, e => svg.dispatchEvent(new PointerEvent(t, { pointerId: e.pointerId, pointerType: e.pointerType, ...kay(e) }))));
-  m.addEventListener('wheel', e => { e.preventDefault(); const k = kay(e); zoomAt(k.clientX, k.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+  m.addEventListener('wheel', e => { e.preventDefault(); if (KILIT) return; const k = kay(e); zoomAt(k.clientX, k.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
   const il = t => t.dataset && (t.dataset.p || (t.closest('[data-p]') || { dataset: {} }).dataset.p);
   m.addEventListener('click', e => { const p = il(e.target); if (p && !moved) ilPaths[p].dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); });
   m.addEventListener('mousemove', e => { const p = il(e.target); if (p) ilPaths[p].dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); else hideTip(); });

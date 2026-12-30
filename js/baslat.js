@@ -96,6 +96,7 @@ function note() {
     : S.view === 'tr' ? 'Haritada bir ile tıklayarak ilçelerini görebilirsiniz. Fare tekerleği ile yakınlaşıp sürükleyerek gezinebilirsiniz.'
     : S.view === 'il' ? `Haritada bir ilçeye tıklayarak o ilçenin sayfasına gidebilirsiniz. Gri iller komşu illerdir.` : 'Başka bir ilçeye tıklayarak geçiş yapabilirsiniz.';
 }
+kilitYaz();
 addEventListener('hashchange', route);
 addEventListener('resize', () => { clearTimeout(render.rt); render.rt = setTimeout(() => { if (S.view === 'tr') setVB(homeBox()); else setVB(fitBox(IL[S.il].bb)); }, 150); });
 route();

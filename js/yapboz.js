@@ -69,7 +69,7 @@ function panelYapboz() {
     body: `<div class="progress"><i style="width:${Y.i / n * 100}%"></i></div>
     <div class="qcard"><div class="qk">Parçayı sürükleyip yerine bırak</div><div class="qbig">${Y.isimsiz ? '❓' : IL[p].a}</div><div class="qsub">${Y.isimsiz ? 'İl adı gizli: şekline ve komşularına bak' : BOLGE_OF[p] + ' Bölgesi · plaka ' + plk(p)}</div></div>
     <div class="hud"><div><span>Yerleşen</span><b style="color:#16a34a">${Y.yer.size}</b></div><div><span>Kalan</span><b>${n - Y.yer.size}</b></div><div><span>Yanlış</span><b style="color:#dc2626">${Y.hata}</b></div></div>
-    <div class="gbtns"><button class="btn alt" onclick="ybIpucu()">💡 İpucu</button><button class="btn alt" onclick="ybAtla()">⏭ Sonraya bırak</button><button class="btn alt" onclick="yapbozBitir()">✕ Bitir</button></div>
+    <div class="gbtns"><button class="btn alt" onclick="ybIpucu()">💡 İpucu</button><button class="btn alt" onclick="ybAtla()">⏭ Sonraya bırak</button><button class="btn alt" onclick="yapbozBitir()">✕ Bitir</button></div>${kilitDugme()}
     <p class="muted" style="margin-top:10px">Parça haritanın sol alt köşesinde durur. Doğru yere yaklaştırıp bıraktığında yerine oturur.</p>`
   });
 }

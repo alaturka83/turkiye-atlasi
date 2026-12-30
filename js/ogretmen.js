@@ -43,7 +43,7 @@ const KK = { sec: new Set(['', 'fiziki', 'konu/bolge']), ozel: '', ozelAd: '' };
 function karekodPanel() {
   const yerel = /^file:/.test(siteAdresi());
   const cur = gecerliGorunum();
-  return `${yerel ? `<div class="uyari">⚠️ Uygulama şu an bilgisayardan (dosya olarak) açık. Karekodların telefonda açılması için site internete yüklenmeli ve <code>js/ayar.js</code> dosyasındaki <b>siteAdresi</b> doldurulmalı (ör. https://ilkokul1.com/atlas/).</div>` : ''}
+  return `${yerel ? `<div class="uyari">⚠️ Atlas şu an internetten değil, bu cihazdaki dosyalardan açık. Karekodların telefonda açılması için site internete yüklenmeli ve <code>js/ayar.js</code> dosyasındaki <b>siteAdresi</b> doldurulmalı (ör. https://ilkokul1.com/atlas/).</div>` : ''}
     <h3>Son açtığınız görünüm</h3><div class="kkt">${qrSVG(tamAdres(cur), 120)}<div><code class="kka">${esc(tamAdres(cur))}</code><div class="row" style="margin-top:8px"><button class="btn alt" onclick="kkIndir()">⬇️ PNG indir</button><button class="btn alt" onclick="kopyala(tamAdres(gecerliGorunum()))">🔗 Bağlantıyı kopyala</button></div><p class="muted" style="margin:6px 0 0">Haritada istediğiniz konuyu açıp bu sekmeye dönün; karekod o görünümü açar.</p></div></div>
     <h3>Karekod sayfası (A4)</h3><p class="muted" style="margin:0 0 6px">Kitaba ya da panoya basmak için birkaç görünüm seçin.</p>
     <div class="kksec">${HAZIR_LINK().map(([h, a]) => `<label><input type="checkbox" ${KK.sec.has(h) ? 'checked' : ''} onchange="this.checked?KK.sec.add('${h}'):KK.sec.delete('${h}')"> ${esc(a)}</label>`).join('')}

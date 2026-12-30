@@ -175,7 +175,7 @@ const KLV_SSS = [
   ['Akıllı tahtada yavaş çalışıyor, ne yapabilirim?', '<b>Öğretmen › Ayarlar</b> bölümünden <b>Hafif mod</b>u açın. Animasyonlar kapanır, köy verisi önceden yüklenmez. Adresin sonuna <code>?hafif=1</code> ekleyerek de açabilirsiniz.'],
   ['Haritayı nasıl yazdırırım ya da indiririm?', 'Araç çubuğundaki <b>⬇️ İndir</b> düğmesinden renkli, isimli, dilsiz ya da sınır haritasını PNG, büyütülebilir SVG olarak indirin veya <b>Yazdır</b>ı seçin. Yazdırırken Türkiye (ya da seçili il) sayfaya sığdırılır.'],
   ['Açtığım görünümü öğrencilerle nasıl paylaşırım?', '<b>🔗 Bağlantı</b> düğmesi açık görünümün adresini kopyalar. <b>Öğretmen › Karekod</b> aynı adresi karekoda çevirir; kitaplara ve panolara basabilirsiniz.'],
-  ['Canlı yarışma düğmesi kurulum açıklaması gösteriyor.', 'Canlı yarışma ücretsiz bir Firebase veritabanı ister. <b>Öğretmen › Canlı yarışma</b> bölümündeki üç adımı bir kez yapıp veritabanı adresini <code>js/ayar.js</code> dosyasına yazmanız yeterlidir.'],
+  ['Canlı yarışma açılmıyor.', 'Canlı yarışma bulut bağlantısı ister; bağlantı kurulunca kendiliğinden açılır. O zamana kadar <b>Oyunlar</b> bölümündeki takım yarışmasını kullanabilirsiniz.'],
   ['Bir bilgi yanlış görünüyor.', 'Bilgi panelinin en altındaki <b>🚩 Bu sayfada yanlış bir bilgi mi var?</b> bağlantısıyla bildirebilirsiniz.'],
   ['Arayüzü İngilizce kullanabilir miyim?', 'Evet. <b>Öğretmen › Ayarlar › Dil</b> bölümünden English seçin ya da adrese <code>?dil=en</code> ekleyin. Yer adları Türkçe kalır.'],
   ['Kendi eklediğim haritalar kaybolur mu?', 'Veri Ekle ile oluşturduğunuz katmanlar bu tarayıcıda saklanır. Tarayıcı verilerini silerseniz kaybolabilir; <b>katman dosyası</b> olarak dışa aktarıp yedekleyin.'],

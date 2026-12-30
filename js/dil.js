@@ -2,7 +2,7 @@
    İngilizce görünüm: ekrana yazılan metinler sözlük ve kalıplarla çevrilir. Yer adları (il, ilçe, köy, dağ adı) Türkçe kalır. */
 const DIL = { kod: 'tr' };
 try { const q = location.search.match(/[?&]dil=(tr|en)/); DIL.kod = q ? q[1] : (localStorage.getItem('tatlas_dil') || 'tr'); } catch (e) { }
-function dilSec(k) { try { localStorage.setItem('tatlas_dil', k); } catch (e) { } location.href = location.href.replace(/([?&])dil=(tr|en)&?/, '$1').replace(/[?&]$/, ''); }
+function dilSec(k) { try { localStorage.setItem('tatlas_dil', k); } catch (e) { } const y = location.href.replace(/([?&])dil=(tr|en)&?/, '$1').replace(/[?&](?=#|$)/, ''); try { history.replaceState(null, '', y); location.reload(); } catch (e) { location.href = y; } }
 const EN = {
   'kişi': 'people', 'kişi/km²': 'people/km²', 'köy': 'villages', 'mahalle': 'neighbourhoods', 'belediye': 'municipalities', 'ilçe': 'districts', 'değer': 'value', 'Köyler': 'Villages', 'İlçeler': 'Districts', 'Mahalleler': 'Neighbourhoods', 'Köy nüfusu': 'Village population',
   '81 il · 973 ilçe · etkileşimli harita': '81 provinces · 973 districts · interactive map', 'Kılavuz': 'Guide (TR)', 'Kullanım kılavuzu (F1)': 'User guide in Turkish (F1)', 'Kullanım kılavuzu': 'User guide (Turkish)', 'Her doğru cevap 10 puan': 'Each correct answer: 10 points', 'Hızlı cevaplarsan 10 puana kadar bonus': 'Up to 10 bonus points for fast answers', 'Art arda 3 doğruda seri bonusu': 'Streak bonus for 3 in a row', 'İpucu kullanmak 5 puan götürür': 'Using a hint costs 5 points',
@@ -30,7 +30,7 @@ const EN = {
   'WordPress\'te yazıya "Özel HTML" bloğu ekleyip kodu yapıştırın. Kodun çalışması için site internete yüklenmeli ve js/ayar.js içindeki siteAdresi doldurulmalı.': 'In WordPress, add a "Custom HTML" block and paste the code. For it to work the site must be online and siteAdresi set in js/ayar.js.',
   'ilkokul1.com yazılarına ya da başka bir sayfaya yalnızca haritayı ekleyin. Üst menü gizlenir; harita seçtiğiniz konuda açılır.': 'Embed just the map in an ilkokul1.com post or any page. The top menu is hidden and the map opens on the topic you choose.',
   'aramaya ilçe ya da il adını ekleyin (ör. “bağlıca boyabat”)': 'add a district or province name to your search (e.g. “bağlıca boyabat”)', 'console.firebase.google.com adresinde bir proje açın,': 'open a project at console.firebase.google.com,',
-  '⚠️ Uygulama şu an bilgisayardan (dosya olarak) açık. Karekodların telefonda açılması için site internete yüklenmeli ve': '⚠️ The app is open from a file on this computer. For QR codes to open on phones, the site must be online and',
+  '⚠️ Atlas şu an internetten değil, bu cihazdaki dosyalardan açık. Karekodların telefonda açılması için site internete yüklenmeli ve': '⚠️ The app is open from a file on this computer. For QR codes to open on phones, the site must be online and',
   // üst menü, araçlar
   'Türkiye Atlası': 'Türkiye Atlas', 'Siyasi Harita': 'Political Map', 'Fiziki Harita': 'Physical Map', 'Konu Haritaları': 'Thematic Maps', 'Oyunlar': 'Games', 'Öğretmen': 'Teacher', 'Veri Ekle': 'Add Data',
   'İl, ilçe, köy, konu veya yer şekli ara…': 'Search a province, district, village, topic or landform…', 'Ara': 'Search',
@@ -281,6 +281,15 @@ Object.assign(EN, {
   "Kendi konunuzu oluşturun": "Create your own topic"
 });
 EN_RX.unshift([/^(.+) ↔ (.+)$/, m => cevirAd(m[1]) + ' ↔ ' + cevirAd(m[2])], [/^(\d+) kayıt$/, '$1 records'], [/^Öne çıkan (\d+) il$/, '$1 leading provinces'], [/^Kaydı olan (\d+) il$/, '$1 provinces with records'], [/^Diğer (\d+) il$/, 'Other $1 provinces'], [/^([\d.,]+) il$/, '$1 provinces']);
+Object.assign(EN, {
+  "Haritayı sabitle": "Lock the map",
+  "Harita sabit": "Map locked",
+  "Haritayı sabitle: kaymasın, yakınlaşmasın": "Lock the map so it doesn't move or zoom",
+  "Harita sabit: kilidi açmak için dokunun": "Map locked: tap to unlock",
+  "Harita sabitlendi. Yakınlaştırmak için + ve − düğmelerini kullanın.": "Map locked. Use the + and − buttons to zoom.",
+  "Kilit açıldı. Haritayı sürükleyip yakınlaştırabilirsiniz.": "Unlocked. You can drag and zoom the map."
+});
+Object.assign(EN, {"Canlı yarışma bulut bağlantısı kurulunca açılacak. Şimdilik":"The live contest will open once the cloud connection is ready. For now, use the team contest in","bölümündeki takım yarışmasını kullanabilirsiniz.":"."});
 function cevirAd(t) { const m = t.trim().match(EN_ON); return m ? m[1] + cevirParca(m[2]) : cevirParca(t.trim()); }
 function cevirParca(t) { if (EN[t]) return EN[t]; for (const [r, y] of EN_RX) { if (!r.source.startsWith('^')) continue; const m = t.match(r); if (!m) continue; const s = typeof y === 'function' ? y(m) : t.replace(r, y); if (s !== t) return s; } return t; }
 const EN_ON = /^((?:[\p{Extended_Pictographic}\u20E3]\uFE0F?\u200D?)+\s+)(.+)$/u;

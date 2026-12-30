@@ -155,11 +155,35 @@ function zoomAt(cx, cy, k) {
   const nw = Math.min(FULL[2] * 1.6, Math.max(3, w * k)), kk = nw / w;
   setVB([p.x - (p.x - x) * kk, p.y - (p.y - y) * kk, w * kk, h * kk]);
 }
-svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+/* harita kilidi (isteğe bağlı): parmakla / fareyle kaydırma ve yakınlaştırma kapanır, dokunma ve + − düğmeleri çalışır */
+let KILIT = false; try { KILIT = localStorage.getItem('tatlas_kilit') === '1'; } catch (e) { }
+const KILIT_SVG = a => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.2" ${a ? 'fill="currentColor"' : ''}/><path d="${a ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V7a4 4 0 0 1 7.6-1.7'}"/></svg>`;
+const kilitYazi = () => KILIT ? 'Harita sabit' : 'Haritayı sabitle';
+const kilitDugme = () => `<button class="btn alt kilitd genis${KILIT ? ' on' : ''}" onclick="kilitDegis()" aria-pressed="${KILIT}">${KILIT_SVG(KILIT)}<span>${kilitYazi()}</span></button>`;
+function kilitYaz() {
+  document.body.classList.toggle('kilitli', KILIT);
+  document.querySelectorAll('.kilitd').forEach(b => { b.classList.toggle('on', KILIT); b.setAttribute('aria-pressed', KILIT); if (b.classList.contains('genis')) b.innerHTML = KILIT_SVG(KILIT) + `<span>${kilitYazi()}</span>`; else { b.innerHTML = KILIT_SVG(KILIT); b.title = KILIT ? 'Harita sabit: kilidi açmak için dokunun' : 'Haritayı sabitle: kaymasın, yakınlaşmasın'; b.setAttribute('aria-label', b.title); } });
+}
+function kilitDegis() {
+  KILIT = !KILIT; try { localStorage.setItem('tatlas_kilit', KILIT ? '1' : '0'); } catch (e) { }
+  drag = null; pinch = null; SFX.tik(); kilitYaz();
+  toast(KILIT ? 'Harita sabitlendi. Yakınlaştırmak için + ve − düğmelerini kullanın.' : 'Kilit açıldı. Haritayı sürükleyip yakınlaştırabilirsiniz.');
+}
+// kilitliyken parmak dokunurken biraz kaysa bile dokunuş sayılır (küçük çocuklar için)
+let kDok = null, kTik = 0;
+svg.addEventListener('click', () => { kTik = performance.now(); }, true);
+svg.addEventListener('pointerdown', e => { kDok = KILIT && e.isTrusted && e.isPrimary && e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, t: performance.now(), h: e.target } : null; });
+svg.addEventListener('pointerup', e => {
+  const k = kDok; kDok = null; if (!k || !e.isTrusted || ptrs.size > 1) return;
+  const u = Math.hypot(e.clientX - k.x, e.clientY - k.y), s = performance.now();
+  if (u > 32 || s - k.t > 900) return;
+  setTimeout(() => { if (kTik < k.t && k.h.isConnected) k.h.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: k.x, clientY: k.y })); }, 60);
+});
+svg.addEventListener('wheel', e => { e.preventDefault(); if (KILIT) return; zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 const ptrs = new Map(); let drag = null, moved = false, pinch = null;
 svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vb: [...VB] }; else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; drag = null; } });
 svg.addEventListener('pointermove', e => {
-  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (KILIT || !ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.d / d); pinch.d = d; moved = true; return; }
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) moved = true; if (moved) { const m = svg.getScreenCTM(); setVB([drag.vb[0] - dx / m.a, drag.vb[1] - dy / m.d, VB[2], VB[3]]); hideTip(); } }
 });
