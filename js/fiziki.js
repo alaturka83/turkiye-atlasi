@@ -191,14 +191,16 @@ function fizVurguCiz() {
   let v = $('#gFizV'); if (v) v.remove(); if (!FZ.sel || !fizAktif()) return;
   const { kat, i } = FZ.sel, o = fizListe(kat)[i]; if (!o) return;
   v = el('g', { id: 'gFizV', 'aria-hidden': 'true' }); const g = $('#gFiz'); g.insertBefore(v, g.firstChild);
-  const fs = fontSize();
+  const fs = fontSize(), ana = fizAna(o), bir = o.il && o.il.length === 1 ? o.il : [];
+  // bulunduğu iller haritada da belli olur: başlıca il kalın turuncu, diğerleri ince kesikli
+  if (kat !== 'fay' && o.il && o.il.length < 7) [...o.il].reverse().forEach(p => v.appendChild(el('path', { d: IL[p].d, class: 'fzilc' + (ana.includes(p) || bir.includes(p) ? ' ana' : '') })));
   if (kat === 'nehir') { v.appendChild(el('path', { d: GEO.su[o.ri].d, class: 'fzv hat' })); v.appendChild(el('path', { d: GEO.su[o.ri].d, class: 'fzv hat2' })); }
-  else if (o.pt) { const d = 'M' + o.pt.map(p => p.join(' ')).join(' L'); v.appendChild(el('path', { d, class: 'fzv hat' + (kat === 'fay' ? ' fay' : ' dag') })); }
+  else if (o.pt) { const d = 'M' + o.pt.map(p => p.join(' ')).join(' L'); if (kat === 'dag') v.appendChild(el('path', { d, class: 'fzv hat dag alt' })); v.appendChild(el('path', { d, class: 'fzv hat' + (kat === 'fay' ? ' fay' : ' dag') })); }
   else { v.appendChild(el('circle', { cx: o.x, cy: o.y, r: fs * 1.6, class: 'fzv halka' })); v.appendChild(el('circle', { cx: o.x, cy: o.y, r: fs * 1.6, class: 'fzv halka h2' })); }
 }
 function fizAdTik(k) {
   // katman adına ikinci kez dokununca tik kalkar
-  if (FZ.odak === k && FZ.k.has(k)) { FZ.k.delete(k); FZ.odak = 'genel'; FZ.sel = null; FZ.zemin = FZ.zemin === 'iklim' || FZ.zemin === 'bitki' ? FZ.zemin : 'yukselti'; SFX.tik(); paint(); legend(); panel(); return; }
+  if (FZ.odak === k && FZ.k.has(k)) { FZ.k.delete(k); FZ.odak = 'genel'; FZ.sel = FZ.ilden = null; FZ.zemin = FZ.zemin === 'iklim' || FZ.zemin === 'bitki' ? FZ.zemin : 'yukselti'; SFX.tik(); paint(); legend(); panel(); return; }
   fizOdak(k); SFX.tik();
 }
 
@@ -206,7 +208,10 @@ function fizAdTik(k) {
 function fizGor(k) { return FZ.k.has(k) || FZ.odak === k || (FZ.sel && FZ.sel.kat === k); }
 
 /* ---------- etkileşim ---------- */
+/* başlıca iller: yer şeklinin en çok bilinen ili listede başta durur; uzun sıradağ ve faylarda öne çıkan il yoktur (ana: 0) */
+const fizAna = o => !o.il || o.il.length < 2 ? [] : o.il.slice(0, o.ana === undefined ? 1 : o.ana);
 function fizSec(kat, i, yak) {
+  const oo = fizListe(kat)[i], nereden = FZ.il || FZ.ilden; FZ.ilden = nereden && oo.il && oo.il.includes(nereden) ? nereden : null; // bir ilin yer şekillerine bakılıyorsa o il unutulmaz
   const ciz = !fizGor(kat) || !document.querySelector(`#gFiz [data-f="${kat}:${i}"]`);
   FZ.sel = { kat, i }; if (ciz && fizAktif()) paint(); FZ.il = null; FZ.vurgu = Date.now(); highlightSel(0); fizIsaretle(); fizSes(kat); clearTimeout(fizSec.t); fizSec.t = setTimeout(fizBoyut, 3300); if (typeof SN !== "undefined" && SN.acik) snGuncelle(); if (!ikiSutun()) S.ptab = 'liste'; if (FZ_KAT.some(x => x[0] === kat)) FZ.odak = kat; panel(); fizPanelYukari();
   if (!yak) return;
@@ -215,8 +220,10 @@ function fizSec(kat, i, yak) {
   if (o.pt) { const xs = o.pt.map(p => p[0]), ys = o.pt.map(p => p[1]); animVB(fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], .2)); return; }
   const w = 70; animVB(fitBox([o.x - w / 2, o.y - w / 4, o.x + w / 2, o.y + w / 4], 0));
 }
-function fizIlSec(p) { SFX.klik('il'); FZ.il = p; FZ.sel = null; fizIsaretle(); highlightSel(p); if (!ikiSutun()) S.ptab = 'liste'; panel(); fizPanelYukari(); if (typeof SN !== "undefined" && SN.acik) snGuncelle(); }
-function fizKatDegis(k) { if (FZ.k.has(k)) { FZ.k.delete(k); if (FZ.odak === k) FZ.odak = 'genel'; if (FZ.sel && FZ.sel.kat === k) FZ.sel = null; } else FZ.k.add(k); SFX.tik(); paint(); panel(); }
+function fizIleDon() { const p = FZ.ilden; if (!p) return; fizIlSec(p); animVB(fitBox(IL[p].bb, .25)); }
+function fizIlKapat() { FZ.il = FZ.ilden = FZ.sel = null; SFX.tik(); fizIsaretle(); highlightSel(0); panel(); fizPanelYukari(); if (typeof SN !== "undefined" && SN.acik) snGuncelle(); }
+function fizIlSec(p) { SFX.klik('il'); FZ.il = p; FZ.ilden = null; FZ.sel = null; fizIsaretle(); highlightSel(p); if (!ikiSutun()) S.ptab = 'liste'; panel(); fizPanelYukari(); if (typeof SN !== "undefined" && SN.acik) snGuncelle(); }
+function fizKatDegis(k) { if (FZ.k.has(k)) { FZ.k.delete(k); if (FZ.odak === k) FZ.odak = 'genel'; if (FZ.sel && FZ.sel.kat === k) FZ.sel = FZ.ilden = null; } else FZ.k.add(k); SFX.tik(); paint(); panel(); }
 function fizPanelYukari() { const pb = panelEl.querySelector('.pb'); if (pb) pb.scrollTop = 0; }
 function fizTum(ac) { FZ.k = new Set(ac ? FZ_KAT.map(k => k[0]) : []); paint(); panel(); }
 function fizZeminSec(z) { fizOdak(z === 'yukselti' ? 'genel' : z); }
@@ -245,15 +252,20 @@ function fizLegend() {
 }
 
 /* ---------- panel ---------- */
+// bir ildeki yer şekilleri; o ilin başlıca olduğu şekiller önce gelir
+function fizIldeki(p) {
+  return FZ_KAT.filter(k => k[0] !== 'nehir').flatMap(([kat]) => FIZ[kat].map((o, i) => ({ kat, i, o })).filter(a => a.o.il.includes(p)).sort((a, b) => (a.o.il[0] !== p) - (b.o.il[0] !== p)));
+}
+const fizIlCipleri = p => fizIldeki(p).map(a => `<button class="chip ${FZ.sel && FZ.sel.kat === a.kat && FZ.sel.i === a.i ? 'secili' : ''}" onclick="fizSec('${a.kat}',${a.i},true)">${fizIk(a.kat, a.o)} ${esc(a.o.ad)}</button>`).join('');
 function fizKart() {
   if (FZ.il) {
     const p = FZ.il, x = IL[p], v = FIZ.il[p];
-    const burada = FZ_KAT.filter(k => k[0] !== 'nehir').flatMap(([kat]) => FIZ[kat].map((o, i) => ({ kat, i, o })).filter(a => a.o.il.includes(p)));
-    return `<div class="box fzkart"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">${x.a}</b><button class="btn alt" style="height:30px" onclick="setMode('kesfet');go('il/${p}')">İl sayfası ›</button></div>
+    const burada = fizIldeki(p);
+    return `<div class="box fzkart"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px;flex:1">${x.a}</b><button class="btn alt" style="height:30px" onclick="setMode('kesfet');go('il/${p}')">İl sayfası ›</button><button class="tb" style="height:30px" title="Kapat" aria-label="Kapat" onclick="fizIlKapat()">✕</button></div>
       <div class="tiles fzt3" style="margin:10px 0">${tile('Ort. yükselti', nf(v.ort) + ' m')}${tile('En yüksek', nf(v.en) + ' m')}${tile('En alçak', nf(v.dus) + ' m')}</div>
       <div class="fzsat"><span>☀️ İklim</span><div>${v.ik.map(i => `<em style="--c:${FZ_IKLIM[i][0]}">${FIZ.iklim[i]}</em>`).join('')}</div></div>
       <div class="fzsat"><span>🌳 Bitki örtüsü</span><div>${v.bt.map(i => `<em style="--c:${FZ_BITKI[i][0]}">${FIZ.bitki[i]}</em>`).join('')}</div></div>
-      ${burada.length ? `<div class="fzsat"><span>🗺️ Yer şekilleri</span><div>${burada.map(a => `<button class="chip" onclick="fizSec('${a.kat}',${a.i},true)">${fizIk(a.kat, a.o)} ${esc(a.o.ad)}</button>`).join('')}</div></div>` : ''}
+      ${burada.length ? `<div class="fzsat"><span>🗺️ Yer şekilleri</span><div>${fizIlCipleri(p)}</div></div>` : ''}
       <p class="muted" style="margin:8px 0 0;font-size:11.5px">Yükselti değerleri harita verisinden hesaplanmış yaklaşık değerlerdir.</p></div>`;
   }
   if (!FZ.sel) return '';
@@ -262,13 +274,15 @@ function fizKart() {
   const tur = kat === 'gol' ? o.t + ' gölü' : kat === 'kiyi' ? o.t : FZ_TUR[kat][0];
   const ac = kat === 'gol' ? FZ_GOL[o.t][1] : kat === 'kiyi' ? FZ_TUR[o.t] : FZ_TUR[kat][1];
   const bilgi = [o.h ? tile('Yükseklik', o.h.toLocaleString('tr-TR') + ' m', o.v ? 'volkanik dağ' : '') : '', o.e ? tile('Yükselti', '≈ ' + nf(o.e) + ' m') : '', tile('İl', o.il.length)].join('');
-  return `<div class="box fzkart" ${kat === 'gol' ? `style="--fc:${FZ_GOL[o.t][0]}"` : ''}><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b style="font-size:17px">${fizIk(kat, o)} ${esc(o.ad)}</b><div class="muted">${esc(tur)}</div></div><button class="tb" style="height:30px" onclick="FZ.sel=null;fizIsaretle();panel()">✕</button></div>
+  const ana = fizAna(o), don = FZ.ilden ? `<button class="fzdon" onclick="fizIleDon()">‹ <b>${IL[FZ.ilden].a}</b> iline dön</button>` : '';
+  return `${don}<div class="box fzkart" ${kat === 'gol' ? `style="--fc:${FZ_GOL[o.t][0]}"` : ''}><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b style="font-size:17px">${fizIk(kat, o)} ${esc(o.ad)}</b><div class="muted">${esc(tur)}</div></div><button class="tb" style="height:30px" title="Kapat" aria-label="Kapat" onclick="${FZ.ilden ? 'fizIleDon()' : 'FZ.sel=null;fizIsaretle();panel()'}">✕</button></div>
     <div class="tiles fzt3" style="margin:10px 0">${bilgi}</div>
-    ${o.b ? `<p style="margin:0 0 6px">${esc(o.b)}</p>` : ''}<p class="fzac">💡 <b>${esc(kat === 'gol' ? o.t + ' göl' : tur)}:</b> ${esc(ac)}</p>
-    <div class="chips">${o.il.map(p => `<button class="chip" onclick="fizIlSec(${p})">${IL[p].a}</button>`).join('')}</div></div>`;
+    <div class="fziller">Bulunduğu ${o.il.length > 1 ? 'iller' : 'il'}${ana.length ? `<span><i></i>${ana.length > 1 ? 'Başlıca iller' : 'Başlıca il'}</span>` : ''}</div>
+    <div class="chips">${o.il.map(p => `<button class="chip ${ana.includes(p) ? 'ana' : ''}" onclick="fizIlSec(${p})">${ana.includes(p) ? '★ ' : ''}${IL[p].a}</button>`).join('')}</div>
+    ${o.b ? `<p style="margin:12px 0 0">${esc(o.b)}</p>` : ''}<p class="fzac" style="margin-top:12px">💡 <b>${esc(kat === 'gol' ? o.t + ' göl' : tur)}:</b> ${esc(ac)}</p></div>`;
 }
 function fizOdak(k) {
-  FZ.odak = k; FZ.sel = null; FZ.il = null; highlightSel(0);
+  FZ.odak = k; FZ.sel = null; FZ.il = FZ.ilden = null; highlightSel(0);
   if (FZ_KAT.some(x => x[0] === k)) FZ.k.add(k);
   if (k === 'iklim' || k === 'bitki') FZ.zemin = k; else if (k === 'genel') FZ.zemin = 'yukselti';
   S.ptab = 'liste'; paint(); legend(); panel();
@@ -289,6 +303,10 @@ function fizSatir(kat, o, i, no, sub, vl) {
 }
 const fizIller = (o, n = 3) => o.il && o.il.length ? o.il.slice(0, n).map(p => IL[p].a).join(', ') + (o.il.length > n ? '…' : '') : '';
 function fizOdakHTML() {
+  if (FZ.il || FZ.ilden) { // bir ile bakılırken Türkiye listesi araya girmez
+    const kt = FZ_KAT.find(x => x[0] === FZ.odak), L = FZ.ilden ? fizIldeki(FZ.ilden) : [];
+    return `${L.length > 1 ? `<div class="fzbilgi"><b>📍 ${IL[FZ.ilden].a} ilindeki yer şekilleri</b><div class="chips" style="margin-top:9px">${fizIlCipleri(FZ.ilden)}</div></div>` : ''}<button class="btn alt fztumu" onclick="fizIlKapat()">${kt ? `${kt[2]} Türkiye’deki bütün ${kt[1].toLocaleLowerCase('tr-TR')} (${fizListe(FZ.odak).length})` : '🇹🇷 Türkiye geneline dön'} ›</button>`;
+  }
   const k = FZ.odak || 'genel', v = norm(FZ.q || '');
   const ara = `<input type="text" placeholder="Bu listede ara…" value="${esc(FZ.q || '')}" oninput="FZ.q=this.value;const L=panelEl.querySelector('#fzList');L.innerHTML=fizOdakListe()" style="margin:10px 0">`;
   if (k === 'genel') {
@@ -327,11 +345,13 @@ function fizSolCiz() {
 function panelFiz() {
   if (!FZ.odak) FZ.odak = 'genel';
   const bas = { genel: ['⛰️', 'Yükselti'], iklim: ['☀️', 'İklim tipleri'], bitki: ['🌳', 'Bitki örtüsü'] }[FZ.odak] || [fizIk(FZ.odak, {}), FZ_KAT.find(x => x[0] === FZ.odak)[1]];
+  const ilp = FZ.il || FZ.ilden;
   if (ikiSutun()) {
+    if (ilp) { shell({ over: 'Fiziki harita', title: `📍 ${IL[ilp].a}`, sub: 'Bir yer şekline dokunun; harita oraya yakınlaşır.', body: fizKart() + fizOdakHTML() }); return; }
     shell({ over: 'Fiziki harita', title: `${bas[0]} ${bas[1]}`, sub: 'Bir satıra dokunun; harita oraya yakınlaşır. Haritada bir ile dokunursanız ilin özeti üstte açılır.', body: fizKart() + fizOdakHTML() });
     return;
   }
-  const tabs = [['kat', 'Katmanlar'], ['liste', bas[1]]], cur = curTab(tabs, 'kat');
+  const tabs = [['kat', 'Katmanlar'], ['liste', ilp ? IL[ilp].a : bas[1]]], cur = curTab(tabs, 'kat');
   shell({ over: 'Fiziki harita', title: 'Türkiye fiziki haritası', sub: 'Yükselti, yer şekilleri, iklim ve bitki örtüsü.', tabs, cur, body: fizKart() + (cur === 'kat' ? fizKontrolHTML() : fizOdakHTML()) });
 }
 /* ---------- PNG / SVG dışa aktarma ---------- */

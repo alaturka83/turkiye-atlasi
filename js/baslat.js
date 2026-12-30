@@ -47,7 +47,7 @@ function modRoute(h, prevView) {
   S.layer = null; S.layer2 = null; S.kSec = false; S.layerSel = null;
   let sonra = null;
   if (m === 'fiziki') {
-    const k = h[1]; FZ.sel = null; FZ.il = null;
+    const k = h[1]; FZ.sel = null; FZ.il = FZ.ilden = null;
     if (k && (FZ_KAT.some(x => x[0] === k) || ['genel', 'iklim', 'bitki'].includes(k))) {
       FZ.odak = k; FZ.zemin = k === 'iklim' || k === 'bitki' ? k : 'yukselti'; if (FZ_KAT.some(x => x[0] === k)) FZ.k.add(k);
       if (h[2] && h[2].startsWith('il') && IL[+h[2].slice(2)]) { FZ.il = +h[2].slice(2); sonra = () => { highlightSel(FZ.il); animVB(fitBox(IL[FZ.il].bb, .25)); }; }

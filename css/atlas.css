@@ -672,7 +672,10 @@ html.ogrenci main{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
 #map .fzv{fill:none;pointer-events:none;vector-effect:non-scaling-stroke}
 #map .fzv.hat{stroke:#fbbf24;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
 #map .fzv.hat2{stroke:#1d4ed8;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-#map .fzv.hat.dag{stroke:#f59e0b;stroke-width:12;opacity:.45}
+#map .fzv.hat.dag{stroke:#5b2a0c;stroke-width:13;opacity:.82}
+#map .fzv.hat.dag.alt{stroke:#fff;stroke-width:18;opacity:.7}
+#map .fzilc{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke:#9a3412;stroke-width:1.8;stroke-dasharray:5 4;stroke-linejoin:round}
+#map .fzilc.ana{stroke:#ea580c;stroke-width:3.6;stroke-dasharray:none}
 #map .fzv.hat.fay{stroke:#ef4444;stroke-width:12;opacity:.35}
 #map .fzv.halka{stroke:#dc2626;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:fzhalka 1.6s ease-out infinite}
 #map .fzv.halka.h2{animation-delay:.8s}
@@ -1139,3 +1142,11 @@ html.telefon .qsil{height:84px}html.telefon .qip div{font-size:13.5px;padding:3p
 #guncelBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2900;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 34px rgba(15,23,42,.24);font-weight:700;white-space:nowrap}
 @media print{#guncelBar{display:none!important}}
 html.telefon .himza img{height:40px}
+
+/* fiziki harita: başlıca il ve ile dönüş */
+.chip.ana{background:#ea580c;border-color:#c2410c;color:#fff;font-weight:800}.chip.ana:hover{background:#c2410c;border-color:#9a3412}
+.chip.secili,.fzsat .chip.secili{background:#0f172a;border-color:#0f172a;color:#fff}
+.fziller{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 7px;font-size:12px;font-weight:800;color:#475569}
+.fziller span{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#c2410c}.fziller i{width:11px;height:11px;border-radius:50%;background:#ea580c}
+.fzdon{display:flex;align-items:center;gap:6px;width:100%;border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:12px;padding:10px 13px;margin-bottom:10px;font-size:14px;font-weight:600;text-align:left}.fzdon:hover{background:#ffedd5}
+.fztumu{width:100%;margin-top:12px;justify-content:center}

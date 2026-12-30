@@ -337,3 +337,4 @@ if (DIL.kod === 'en') {
   if (document.body) basla(); else document.addEventListener('DOMContentLoaded', basla);
 }
 Object.assign(EN, {"Sürüm": "Version", "🔄 Güncellemeyi denetle": "🔄 Check for updates", "🔄 Atlasın yeni sürümü indi": "🔄 A new version is ready", "Şimdi aç": "Open now", "Sonra": "Later"});
+Object.assign(EN, {"Bulunduğu iller": "Provinces", "Bulunduğu il": "Province", "Başlıca il": "Main province", "Başlıca iller": "Main provinces", "Bir yer şekline dokunun; harita oraya yakınlaşır.": "Tap a landform; the map zooms to it.", "🇹🇷 Türkiye geneline dön ›": "🇹🇷 Back to all of Türkiye ›", "iline dön": "– back to province"});
