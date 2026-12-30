@@ -79,6 +79,7 @@ function tahtaBilgi() {
     <tr><td>İşlemci / bellek</td><td>${c} çekirdek · ${m === '?' ? 'bilinmiyor' : m + ' GB'}</td></tr><tr><td>Tarayıcı</td><td>${krom ? 'Chrome/Chromium ' + krom : ff ? 'Firefox ' + ff : 'Diğer'}${eski ? ' — <b style="color:#b45309">eski sürüm, güncellemeniz önerilir</b>' : ''}</td></tr>
     <tr><td>Türkçe ses</td><td>${SES.var ? (sesYok() ? 'Bulunamadı' : 'Var') : 'Desteklenmiyor'}</td></tr><tr><td>Öneri</td><td>${yavas || eski ? '<b>Hafif modu açın.</b>' : 'Normal mod uygun.'}</td></tr></table>`;
 }
+function surumYazi() { const t = window.SURUM_T; return t ? new Date(t * 1000).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }) : '–'; }
 function ayarPanel() {
   return `<p class="sub" style="margin:0 0 12px">Bu ayarlar yalnızca bu cihazdaki tarayıcıyı etkiler; başka öğretmenlerin ekranını değiştirmez.</p><div class="ogr2"><div><h3 style="margin-top:0">Görünüm</h3>
     <label class="kmac"><input type="checkbox" ${HAFIF ? 'checked' : ''} onchange="hafifDegis()"> 🐢 Hafif mod (akıllı tahta ve eski bilgisayarlar için: animasyonlar kapanır, köy verisi önceden yüklenmez)</label>
@@ -87,7 +88,8 @@ function ayarPanel() {
     <label class="sesduz"><span>Ses düzeyi</span><input type="range" min="0" max="100" step="5" value="${Math.round(SFX.duzey * 100)}" ${SFX.on ? '' : 'disabled'} aria-label="Ses düzeyi" oninput="sesDuzey(this.value)" onchange="sesDuzey(this.value,true)"></label>
     <h3>Dil / Language</h3><div class="opt">${['tr', 'en'].map(k => `<button class="${DIL.kod === k ? 'on' : ''}" onclick="dilSec('${k}')">${k === 'tr' ? '🇹🇷 Türkçe' : '🇬🇧 English'}</button>`).join('')}</div>
     <h3>Skorlar</h3><p class="muted" style="margin:0">Skor tablosu ve takım adları yalnızca bu tarayıcıda saklanır.</p>
-    <div class="row" style="margin-top:8px"><button class="btn alt" onclick="skorSifirla()">🏆 Skor tablosunu sıfırla</button></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn alt" onclick="skorSifirla()">🏆 Skor tablosunu sıfırla</button></div>
+    <h3>Sürüm</h3><p class="muted" id="surumBilgi" style="margin:0">${surumYazi()}</p>${window.AtlasAndroid && AtlasAndroid.denetle ? '<div class="row" style="margin-top:8px"><button class="btn alt" onclick="AtlasAndroid.denetle(true)">🔄 Güncellemeyi denetle</button></div>' : ''}</div>
     <div><h3 style="margin-top:0">Tahta testi</h3><p class="muted" style="margin:0 0 6px">Bu bilgisayarın / tahtanın özellikleri:</p>${tahtaBilgi()}
     <div class="row" style="margin-top:10px"><button class="btn alt" onclick="seslendir('Merhaba, ses denemesi.')">🔊 Ses dene</button><button class="btn alt" onclick="sunumAc()">📽️ Sunum modunu dene</button></div></div></div>`;
 }

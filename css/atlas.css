@@ -1134,3 +1134,7 @@ html.telefon .kgayar{grid-template-columns:1fr 1fr!important}html.telefon .kgaya
 .qsil{display:block;margin:0 auto;width:100%;height:120px}.qsil path{fill:#6d28d9;stroke:#fff;stroke-width:.3}.qbig small{font-size:.5em;font-weight:600;color:#475569}
 .qip{display:grid;gap:5px}.qip div{background:rgba(255,255,255,.75);border-radius:10px;padding:5px 10px;font-weight:650;font-size:15px}.qharf{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.qharf b{width:34px;height:38px;display:grid;place-items:center;background:#fff;border-radius:9px;font-size:21px;box-shadow:0 2px 5px rgba(15,23,42,.14)}
 html.telefon .qsil{height:84px}html.telefon .qip div{font-size:13.5px;padding:3px 8px}html.telefon .qharf b{width:28px;height:31px;font-size:17px}
+
+/* Android uygulaması: yeni sürüm bildirimi */
+#guncelBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2900;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 34px rgba(15,23,42,.24);font-weight:700;white-space:nowrap}
+@media print{#guncelBar{display:none!important}}

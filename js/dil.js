@@ -336,3 +336,4 @@ if (DIL.kod === 'en') {
   };
   if (document.body) basla(); else document.addEventListener('DOMContentLoaded', basla);
 }
+Object.assign(EN, {"Sürüm": "Version", "🔄 Güncellemeyi denetle": "🔄 Check for updates", "🔄 Atlasın yeni sürümü indi": "🔄 A new version is ready", "Şimdi aç": "Open now", "Sonra": "Later"});
