@@ -983,3 +983,9 @@ body.kryan.sunum #map,body.kryan.sunum #map2{top:72px;height:calc(100% - 72px)}b
 .zoom button.kilitd.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
 .kilitd.genis{width:100%;justify-content:center;gap:8px;margin-top:8px;display:flex;align-items:center}
 .kilitd.genis.on{background:#fef2f2;border-color:#b91c1c;color:#b91c1c}
+
+/* canlı yarışma */
+.cncik{border:0;background:none;color:#94a3b8;font-size:13px;width:30px;height:30px;border-radius:8px;cursor:pointer}.cncik:hover{background:#fee2e2;color:#b91c1c}
+.cngir{display:flex;gap:8px}.cngir input{flex:1;min-width:0;font-size:17px;letter-spacing:.12em;font-weight:700}.cngir .btn{white-space:nowrap}
+.cndevam{border-color:#b91c1c;background:#fef2f2}
+.cnkod>div:last-child{min-width:0}.cnkod b{font-size:clamp(28px,2.5vw,38px);letter-spacing:.04em}.cnkod code{overflow-wrap:anywhere}

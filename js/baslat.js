@@ -77,7 +77,7 @@ function hashYaz() {
   if (yeni !== location.pathname + location.search + location.hash) history.replaceState(null, '', yeni);
 }
 function baglantiKopyala() {
-  const u = location.href;
+  const u = AYAR.siteAdresi ? siteAdresi() + location.hash : location.href; // okul ağında da açılan ana adres
   const ok = () => toast('Bağlantı kopyalandı. Bu görünümü paylaşabilirsiniz.');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => prompt('Bağlantıyı kopyalayın:', u));
   else prompt('Bağlantıyı kopyalayın:', u);

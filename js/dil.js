@@ -290,6 +290,8 @@ Object.assign(EN, {
   "Kilit açıldı. Haritayı sürükleyip yakınlaştırabilirsiniz.": "Unlocked. You can drag and zoom the map."
 });
 Object.assign(EN, {"Canlı yarışma bulut bağlantısı kurulunca açılacak. Şimdilik":"The live contest will open once the cloud connection is ready. For now, use the team contest in","bölümündeki takım yarışmasını kullanabilirsiniz.":"."});
+Object.assign(EN, {"Açılmazsa yedek adres:":"If it does not open, use:"});
+Object.assign(EN, {"Öğrenci misin?": "Are you a student?", "Yarışmaya katıl": "Join the contest", "6 haneli kod": "6-digit code", "Devam eden yarışma": "Ongoing contest", "▶ Devam et": "▶ Resume", "Odadan çıkar": "Remove from room", "Öğretmenin yarışmayı başlatmasını bekle.": "Wait for your teacher to start.", "Oda kapandı": "Room closed", "Katıldığın için teşekkürler!": "Thanks for joining!", "🗺️ Atlası aç": "🗺️ Open the atlas", "Öğrencilerden ad dışında bilgi alınmaz; takma ad kullanılması önerilir. Oda kapatılınca adlar ve cevaplar buluttan silinir.": "Only a name is collected; nicknames are recommended. Names and answers are deleted from the cloud when the room is closed."});
 function cevirAd(t) { const m = t.trim().match(EN_ON); return m ? m[1] + cevirParca(m[2]) : cevirParca(t.trim()); }
 function cevirParca(t) { if (EN[t]) return EN[t]; for (const [r, y] of EN_RX) { if (!r.source.startsWith('^')) continue; const m = t.match(r); if (!m) continue; const s = typeof y === 'function' ? y(m) : t.replace(r, y); if (s !== t) return s; } return t; }
 const EN_ON = /^((?:[\p{Extended_Pictographic}\u20E3]\uFE0F?\u200D?)+\s+)(.+)$/u;

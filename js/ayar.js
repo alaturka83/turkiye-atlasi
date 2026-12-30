@@ -5,14 +5,17 @@ const AYAR = {
   hataEposta: 'emrahpeksen@gmail.com',
   hataForm: '',
   // Sitenin yayınlandığı adres (karekod ve gömme kodları bu adresle üretilir). Boşsa tarayıcıdaki adres kullanılır.
-  siteAdresi: '',
-  // Canlı sınıf yarışması için Firebase Realtime Database ayarı (Firebase konsolu > Proje ayarları > Web uygulaması).
-  // Boşsa yarışma düğmesi kurulum açıklamasını gösterir.
+  siteAdresi: 'https://turkiye-atlasi-seven.vercel.app/',
+  // Aynı atlasın ikinci adresi: ilki açılmazsa kullanılır (karekod sayfasında ve panelde yazar)
+  yedekAdres: 'https://alaturka83.github.io/turkiye-atlasi/',
+  // Canlı sınıf yarışması: Firebase projesinin web ayarı (gizli değildir; veriyi araclar/firebase/firestore.rules korur)
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    databaseURL: '',
-    projectId: ''
+    apiKey: 'AIzaSyAcOtVhbA7FILwjGwmB19JUa8-C3Ij4OnI',
+    authDomain: 'turkiye-atlasi.firebaseapp.com',
+    projectId: 'turkiye-atlasi',
+    storageBucket: 'turkiye-atlasi.firebasestorage.app',
+    messagingSenderId: '967928375456',
+    appId: '1:967928375456:web:e92c685103b6bd249e41c5'
   }
 };
 /* hafif mod: akıllı tahta ve eski bilgisayarlar için animasyonsuz, köy verisi önceden yüklenmez */
