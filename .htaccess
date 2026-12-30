@@ -1,0 +1,24 @@
+# Türkiye Atlası — Apache sunucu ayarları (sıkıştırma ve önbellek)
+# Dosyaları bir web sunucusuna (ör. ilkokul1.com altına) yüklediğinizde bu dosya da yanında olmalı.
+
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
+AddType image/svg+xml .svg
+
+# Brotli (varsa) ve gzip sıkıştırma: geo.js 520 KB → ~110 KB, koy.js 1,7 MB → ~350 KB
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# Sürüm numaralı (?v=…) dosyalar uzun süre önbellekte kalabilir; sayfanın kendisi ve sw.js her seferinde denetlenir
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|webp|png|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

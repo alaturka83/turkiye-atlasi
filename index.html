@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkiye Atlası — Etkileşimli İl ve İlçe Haritası</title>
+<meta name="description" content="81 il, 973 ilçe ve köyleriyle etkileşimli Türkiye haritası: siyasi ve fiziki harita, yükselti kesiti, nüfus, iklim, tarım ve sanayi konuları, komşu ülkeler ve sınıf için harita oyunları.">
+<meta name="theme-color" content="#b91c1c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Türkiye Atlası — Etkileşimli İl ve İlçe Haritası">
+<meta property="og:description" content="Siyasi ve fiziki harita, nüfustan tarıma 170'ten fazla konu, yükselti kesiti ve sınıf için harita oyunları.">
+<meta property="og:image" content="img/onizleme.jpg">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/ikon.svg" type="image/svg+xml">
+<link rel="icon" href="img/ikon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/atlas.css?v=ec921057">
+<link rel="stylesheet" href="css/kilavuz.css?v=c96fa7ba">
+<script>window.SURUM={"data/ses.js":"4a7d3e66","data/fiziki.js":"0194c5bc","data/fiziki_resim.js":"7c4c62f0","data/koy.js":"0a0e299b","data/fiziki_renk.webp":"49384b3c","data/fiziki_gri.webp":"106cfaa4"};</script>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo" onclick="pick('')"><div class="dot">TR</div><div class="t">Türkiye Atlası<small>81 il · 973 ilçe · etkileşimli harita</small></div></div>
+    <nav class="tabs" id="tabs">
+      <button data-t="kesfet" class="on" title="Siyasi Harita"><span class="ic">🗺️</span><span class="lbl">Siyasi Harita</span></button>
+      <button data-t="fiziki" title="Fiziki Harita"><span class="ic">⛰️</span><span class="lbl">Fiziki Harita</span></button>
+      <button data-t="oyun" title="Oyunlar"><span class="ic">🎯</span><span class="lbl">Oyunlar</span></button>
+      <button data-t="ogretmen" title="Öğretmen"><span class="ic">🍎</span><span class="lbl">Öğretmen</span></button>
+    </nav>
+    <div class="search"><input id="q" aria-label="Ara" placeholder="İl, ilçe, köy, konu veya yer şekli ara…" autocomplete="off"><div class="sres" id="sres"></div></div>
+    <button class="kilbtn" id="bKilavuz" onclick="kilavuzAc()" title="Kullanım kılavuzu (F1)" aria-label="Kullanım kılavuzu"><span class="kbi">?</span><span class="kbt">Kılavuz</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="mapcard" id="mapcard">
+    <div class="bar">
+      <div class="crumb" id="crumb"></div>
+      <button class="tb" id="bKonu" title="Konular: haritayı nüfus, iklim, tarım, turizm gibi konulara göre renklendir" onclick="konuDegis()">📊<span class="tx">Konular</span></button>
+      <button class="tb on" id="bNames" title="İsimleri göster/gizle">🏷️<span class="tx">İsimler</span></button>
+      <button class="tb on" id="bSu" title="Göller ve akarsular">💧<span class="tx">Su</span></button>
+      <button class="tb" id="bAll" title="973 ilçeyi tek haritada göster">🧩<span class="tx">Tüm ilçeler</span></button>
+      <button class="tb on" id="bKomsu" title="Komşu ülkeler, denizler ve başkentler" onclick="komsuDegis()">🌍<span class="tx">Komşular</span></button>
+      <button class="tb" id="bKesit" title="Yükselti kesiti: haritada iki nokta seçin" onclick="kesitAc()">📏<span class="tx">Kesit</span></button>
+      <button class="tb" id="bSunum" title="Sunum modu: tam ekran, dilsiz harita ve kalem" onclick="sunumAc()">📽️<span class="tx">Sunum</span></button>
+      <button class="tb" id="bLink" title="Bu görünümün bağlantısını kopyala" aria-label="Bağlantıyı kopyala" onclick="baglantiKopyala()">🔗<span class="tx">Bağlantı</span></button>
+      <div class="menu" id="dlMenu">
+        <button class="tb" id="bDl" title="İndir">⬇️<span class="tx">İndir</span></button>
+        <div class="dd">
+          <button data-dl="renkli">🎨 Renkli harita (PNG)</button>
+          <button data-dl="isimli">🏷️ İsimli harita (PNG)</button>
+          <button data-dl="dilsiz">✏️ Dilsiz harita (PNG)</button>
+          <button data-dl="kontur">⬜ Sınır haritası (PNG)</button>
+          <button data-dl="svg">📐 Vektör (SVG)</button>
+          <button data-dl="yazdir">🖨️ Yazdır</button>
+        </div>
+      </div>
+    </div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+        <g id="gFizZ"></g><g id="gIl"></g><g id="gIlce"></g><g id="gSu"></g><g id="gBorder"></g><g id="gFiz"></g><g id="gKoy"></g><g id="gLbl"></g><g id="gNokta"></g>
+      </svg>
+      <div class="zoom"><button id="zIn" title="Yakınlaştır">+</button><button id="zOut" title="Uzaklaştır">−</button><button id="zFit" title="Sığdır (orijinal görünüm)">⤢</button><button id="zHome" title="Türkiye'ye dön">⌂</button></div>
+    </div>
+    <div class="mapfoot"><div class="legend" id="legend"></div><div class="note" id="note"></div></div>
+  </section>
+  <aside class="kpanel" id="kpanel"></aside>
+  <aside class="panel" id="panel"></aside>
+</main>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script src="data/geo.js?v=1e836341"></script>
+<script src="data/icerik.js?v=caa5fb23"></script>
+<script src="data/tema.js?v=b7cd86df"></script>
+<script src="data/ikon.js?v=188b91a1"></script>
+<script src="data/zaman.js?v=20463a35"></script>
+<script src="data/kilavuz.js?v=64f8378c"></script>
+<script src="js/lib/qrcode.js?v=fbb6b69b"></script>
+<script src="js/ayar.js?v=f1f99f34"></script>
+<script src="js/dil.js?v=7cd634bf"></script>
+<script src="data/komsu.js?v=b831db7a"></script>
+<script src="js/fiziki.js?v=8eb4d047"></script>
+<script src="js/kesit.js?v=ed8dbc00"></script>
+<script src="js/komsu.js?v=3615fe64"></script>
+<script src="js/sunum.js?v=8a9b51d1"></script>
+<script src="js/zaman.js?v=ef815a48"></script>
+<script src="js/ses.js?v=09308d12"></script>
+<script src="js/ders.js?v=ed60e7ad"></script>
+<script src="js/kagit.js?v=1d012e06"></script>
+<script src="js/ogretmen.js?v=cb91b0d4"></script>
+<script src="js/yapboz.js?v=22c16da4"></script>
+<script src="js/canli.js?v=ca3da146"></script>
+<script src="js/ikon.js?v=b4b3ad37"></script>
+<script src="js/temel.js?v=e21cd36a"></script>
+<script src="js/harita.js?v=f9c5bfe1"></script>
+<script src="js/panel.js?v=e4dfa0e7"></script>
+<script src="js/konu.js?v=d60f0ea2"></script>
+<script src="js/karsilastir.js?v=6bec8d47"></script>
+<script src="js/oyun.js?v=e4d0840a"></script>
+<script src="js/efekt.js?v=d18ac891"></script>
+<script src="js/koy.js?v=92f0fe31"></script>
+<script src="js/indir.js?v=dc4a15a2"></script>
+<script src="js/arama.js?v=4e64d1d5"></script>
+<script src="js/baslat.js?v=9b3d3169"></script>
+<script src="js/kilavuz.js?v=b1dc03a0"></script>
+
+</body>
+</html>
