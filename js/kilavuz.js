@@ -67,7 +67,8 @@ function klvSayilar() {
   try { s.push([Object.keys(OYUNLAR).length, 'oyun']); } catch (e) { }
   return s;
 }
-function klvAnaHTML() {
+function klvAnaHTML() { return klvAnaIc() + imzaHTML(); }
+function klvAnaIc() {
   const V = klvVeri(), res = ['basla', 'fiziki', 'konu', 'oyunda', 'sunum', 'kesit'].map(klvBul).filter(b => b && b.resim);
   const sy = klvSayilar();
   const gruplar = [...new Set(V.map(b => b.grup))];
@@ -184,7 +185,7 @@ function klvSssHTML(b) {
   const i = klvVeri().indexOf(b);
   return `<div class="kbolbas"><div class="kover">Bölüm ${i + 1} / ${klvVeri().length} · ${esc(b.grup)}</div><h2><span>${b.ik}</span>${esc(b.ad)}</h2><p>${esc(b.giris)}</p></div>
     <div class="ksss">${KLV_SSS.map((s, j) => `<details style="--g:${j * 50}ms"${j === 0 ? ' open' : ''}><summary>${s[0]}</summary><p>${s[1]}</p></details>`).join('')}</div>
-    <div class="kipucu"><span>📬</span><p>Cevabını bulamadığınız bir soru mu var? ${AYAR.hataEposta ? `<a href="mailto:${esc(AYAR.hataEposta)}?subject=T%C3%BCrkiye%20Atlas%C4%B1">${esc(AYAR.hataEposta)}</a> adresine yazabilirsiniz.` : 'Sitenin yöneticisine yazabilirsiniz.'}</p></div>
+    <div class="kipucu"><span>📬</span><p>Cevabını bulamadığınız bir soru mu var? ${AYAR.hataEposta ? `<a href="mailto:${esc(AYAR.hataEposta)}?subject=T%C3%BCrkiye%20Atlas%C4%B1">${esc(AYAR.hataEposta)}</a> adresine yazabilirsiniz.` : 'Öğretmeninize ya da atlası size ulaştıran kişiye sorabilirsiniz.'}</p></div>
     ${klvAltGezinti(klvVeri()[i - 1], null)}`;
 }
 
@@ -299,7 +300,7 @@ function klvYazdir() {
     ol li{margin:1.5mm 0}.ip{background:#fffbeb;border:1px solid #fde68a;border-radius:3mm;padding:3mm}
     kbd{border:1px solid #94a3b8;border-bottom-width:3px;border-radius:5px;padding:1px 6px;font-family:inherit;background:#f8fafc}table td{padding:2mm;vertical-align:top;border-bottom:1px solid #e2e8f0}h4{margin:5mm 0 1mm}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>
-    <div class="kap"><div class="d">TR</div><h1>Türkiye Atlası</h1><p>Kullanım Kılavuzu</p><ol class="ic" style="text-align:left;display:inline-block;margin-top:14mm">${V.map(b => `<li>${b.ik} ${esc(b.ad)}</li>`).join('')}</ol></div>${bol}
+    <div class="kap"><div class="d">TR</div><h1>Türkiye Atlası</h1><p>Kullanım Kılavuzu</p><p style="margin-top:8mm"><img src="${taban}img/imza.webp" alt="İsa Yalçın" style="height:30mm"><br><b>İsa YALÇIN</b> tarafından hazırlanmıştır</p><ol class="ic" style="text-align:left;display:inline-block;margin-top:14mm">${V.map(b => `<li>${b.ik} ${esc(b.ad)}</li>`).join('')}</ol></div>${bol}
     <script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`, 'Kullanım kılavuzu');
 }
 

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Türkiye Atlası — Etkileşimli İl ve İlçe Haritası</title>
 <meta name="description" content="81 il, 973 ilçe ve köyleriyle etkileşimli Türkiye haritası: siyasi ve fiziki harita, yükselti kesiti, nüfus, iklim, tarım ve sanayi konuları, komşu ülkeler ve sınıf için harita oyunları.">
+<meta name="author" content="İsa YALÇIN">
 <meta name="theme-color" content="#b91c1c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Türkiye Atlası — Etkileşimli İl ve İlçe Haritası">
@@ -17,7 +18,7 @@
 <link rel="apple-touch-icon" href="img/ikon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="js/yatay.js?v=2b42dae8"></script>
-<link rel="stylesheet" href="css/atlas.css?v=05ed3822">
+<link rel="stylesheet" href="css/atlas.css?v=51237677">
 <link rel="stylesheet" href="css/kilavuz.css?v=4ad58fae">
 <script>window.SURUM={"js/lib/bulut.js":"73f8d978","data/ses.js":"4a7d3e66","data/fiziki.js":"0194c5bc","data/fiziki_resim.js":"7c4c62f0","data/koy.js":"0a0e299b","data/fiziki_renk.webp":"49384b3c","data/fiziki_gri.webp":"106cfaa4"};</script>
 </head>
@@ -28,6 +29,7 @@
   <p>Türkiye Atlası yatay ekranda çalışır. Çevirdiğinizde harita kendiliğinden açılır.</p>
   <button id="yatayB" hidden>Ekranı yataya al</button>
   <small>Ekran dönmüyorsa telefonunuzun ekran döndürme kilidini kapatın.</small>
+  <div class="imz"><img src="img/imza-acik.webp" alt="İsa Yalçın"><span><b>İsa YALÇIN</b> tarafından hazırlanmıştır</span></div>
 </div>
 <header>
   <div class="hwrap">
@@ -38,6 +40,7 @@
       <button data-t="oyun" title="Oyunlar"><span class="ic">🎯</span><span class="lbl">Oyunlar</span></button>
       <button data-t="ogretmen" title="Öğretmen"><span class="ic">🍎</span><span class="lbl">Öğretmen</span></button>
     </nav>
+    <div class="himza" title="İsa YALÇIN tarafından hazırlanmıştır"><img src="img/imza.webp" alt="İsa Yalçın" width="33" height="42"><span><b>İsa YALÇIN</b><br>tarafından hazırlanmıştır</span></div>
     <div class="search"><input id="q" aria-label="Ara" placeholder="İl, ilçe, köy, konu veya yer şekli ara…" autocomplete="off"><div class="sres" id="sres"></div></div>
     <button class="kilbtn" id="bKilavuz" onclick="kilavuzAc()" title="Kullanım kılavuzu (F1)" aria-label="Kullanım kılavuzu"><span class="kbi">?</span><span class="kbt">Kılavuz</span></button>
   </div>
@@ -73,7 +76,7 @@
       </svg>
       <div class="zoom"><button id="zKilit" class="kilitd" onclick="kilitDegis()" aria-pressed="false"></button><button id="zIn" title="Yakınlaştır">+</button><button id="zOut" title="Uzaklaştır">−</button><button id="zFit" title="Sığdır (orijinal görünüm)">⤢</button><button id="zHome" title="Türkiye'ye dön">⌂</button></div>
     </div>
-    <div class="mapfoot"><div class="legend" id="legend"></div><div class="note" id="note"></div></div>
+    <div class="mapfoot"><div class="legend" id="legend"></div><div class="note" id="note"></div><div class="imz yazimza"><img src="img/imza.webp" alt="İsa Yalçın"><span><b>İsa YALÇIN</b> tarafından hazırlanmıştır</span></div></div>
   </section>
   <aside class="kpanel" id="kpanel"></aside>
   <aside class="panel" id="panel"></aside>
@@ -83,14 +86,14 @@
 <div class="toast" id="toast"></div>
 
 <script src="data/geo.js?v=1e836341"></script>
-<script src="data/icerik.js?v=caa5fb23"></script>
+<script src="data/icerik.js?v=4835fa94"></script>
 <script src="data/tema.js?v=b7cd86df"></script>
 <script src="data/ikon.js?v=188b91a1"></script>
 <script src="data/zaman.js?v=20463a35"></script>
-<script src="data/kilavuz.js?v=0f48da6b"></script>
+<script src="data/kilavuz.js?v=620f8251"></script>
 <script src="js/lib/qrcode.js?v=fbb6b69b"></script>
-<script src="js/ayar.js?v=d68983f3"></script>
-<script src="js/dil.js?v=2cdfbd73"></script>
+<script src="js/ayar.js?v=3b9a8db4"></script>
+<script src="js/dil.js?v=a371fbae"></script>
 <script src="data/komsu.js?v=b831db7a"></script>
 <script src="js/fiziki.js?v=8eb4d047"></script>
 <script src="js/kesit.js?v=ed8dbc00"></script>
@@ -99,24 +102,24 @@
 <script src="js/zaman.js?v=ef815a48"></script>
 <script src="js/ses.js?v=09308d12"></script>
 <script src="js/ders.js?v=ed60e7ad"></script>
-<script src="js/sayfa.js?v=093e9991"></script>
-<script src="js/kagit.js?v=d66eab5e"></script>
-<script src="js/ogretmen.js?v=5f8c24c9"></script>
+<script src="js/sayfa.js?v=56cabb42"></script>
+<script src="js/kagit.js?v=2850cb2e"></script>
+<script src="js/ogretmen.js?v=87834e60"></script>
 <script src="js/yapboz.js?v=ebc0308f"></script>
-<script src="js/canli.js?v=12032356"></script>
+<script src="js/canli.js?v=ade4cde1"></script>
 <script src="js/ikon.js?v=16bbbdb0"></script>
 <script src="js/temel.js?v=818d525b"></script>
 <script src="js/harita.js?v=ed02001e"></script>
-<script src="js/panel.js?v=35986afb"></script>
+<script src="js/panel.js?v=7a3680a1"></script>
 <script src="js/konu.js?v=5bbec220"></script>
 <script src="js/karsilastir.js?v=8a6efc27"></script>
-<script src="js/oyun.js?v=17ba9fc1"></script>
+<script src="js/oyun.js?v=e757c059"></script>
 <script src="js/efekt.js?v=d18ac891"></script>
 <script src="js/koy.js?v=d3c114d3"></script>
-<script src="js/indir.js?v=006f3a1d"></script>
+<script src="js/indir.js?v=819639bb"></script>
 <script src="js/arama.js?v=4e64d1d5"></script>
 <script src="js/baslat.js?v=02958542"></script>
-<script src="js/kilavuz.js?v=2bef8c57"></script>
+<script src="js/kilavuz.js?v=b0952ffd"></script>
 
 </body>
 </html>

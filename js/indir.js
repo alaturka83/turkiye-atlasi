@@ -3,6 +3,9 @@
 function dlBlob(b, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function baslik() { if (fizAktif()) return fizBaslik(); if (S.view === 'tr') return S.layer ? `Türkiye ${S.layer.ad} Haritası` : 'Türkiye Haritası'; if (S.view === 'il') return `${IL[S.il].a} İlçe Haritası`; return `${ilceAdi(ILCE[S.ilce])} İlçesi Haritası (${IL[S.il].a})`; }
 function dosyaAdi(tur) { return (norm(baslik()).slice(0, 60) || 'harita') + '_' + tur; }
+// imza logosu indirilen haritaya gömülür (dosyadan açılınca yalnız yazı kalır)
+let IMZA_VERI = '';
+setTimeout(() => fetch('img/imza.webp').then(r => r.blob()).then(b => { const f = new FileReader(); f.onload = () => IMZA_VERI = f.result; f.readAsDataURL(b); }).catch(() => { }), 2500);
 function exportSVG(tur, R) {
   const FZX = fizAktif() && tur !== 'kontur';
   // aktif çerçeve: il görünümünde ilin kutusu, Türkiye'de tümü
@@ -81,7 +84,8 @@ function exportSVG(tur, R) {
     add(IL[S.il].d, 'none', '#1d2433', 2);
     if (tur === 'isimli' || tur === 'svg') { const fs = vb[2] / 58; ilc.forEach(x => yaz(x, x.a === 'Merkez' ? IL[x.p].a : x.a, fs)); }
   }
-  const fo = vb[3] * .05; out.appendChild(el('text', { x: vb[0] + vb[2] / 2, y: vb[1] + vb[3] + foot - fo * .45, 'font-size': fo * .45, 'text-anchor': 'middle', 'font-family': 'Segoe UI,Arial,sans-serif', fill: '#94a3b8' }, 'Türkiye Atlası'));
+  const fo = vb[3] * .05; out.appendChild(el('text', { x: vb[0] + vb[2] / 2, y: vb[1] + vb[3] + foot - fo * .45, 'font-size': fo * .45, 'text-anchor': 'middle', 'font-family': 'Segoe UI,Arial,sans-serif', fill: '#64748b' }, 'Türkiye Atlası · İsa YALÇIN tarafından hazırlanmıştır'));
+  if (IMZA_VERI) { const h = head * .92, g = el('image', { x: vb[0] + vb[2] - h * .9, y: vb[1] - head * .97, width: h * .79, height: h }); g.setAttribute('href', IMZA_VERI); g.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', IMZA_VERI); out.appendChild(g); }
   return { svg: new XMLSerializer().serializeToString(out), W, H };
 }
 function indir(tur) {

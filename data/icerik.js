@@ -77,7 +77,7 @@ const ICERIK = {
 75:{y:["Kaz eti"],u:["Kaz","Bal","Gravyer peyniri"],g:["Çıldır Gölü","Şeytan Kalesi","Kura Nehri"]},
 76:{y:["Bozbaş", "Taş köfte", "Ekşili pilav", "Hörre"],u:["Kayısı","Pamuk"],g:["Tuzluca Tuz Mağarası","Iğdır Ovası","Ağrı Dağı manzarası"]},
 77:{y:["Pavli", "Lalanga"],u:["Süs bitkileri ve çiçekçilik","Termal kaynaklar"],g:["Termal kaplıcaları","Erikli Şelalesi","Atatürk Köşkü"]},
-78:{y:["Safranbolu lokumu","Yemeni"],u:["Safran","Demir-çelik"],g:["Safranbolu evleri","Yenice Ormanları","İncekaya Su Kemeri"]},
+78:{y:["Safranbolu lokumu"],u:["Safran","Demir-çelik","Yemeni"],g:["Safranbolu evleri","Yenice Ormanları","İncekaya Su Kemeri"]},
 79:{y:["Kilis tava","Cennet çamuru"],u:["Zeytin","Üzüm"],g:["Kilis Ulu Camii","Ravanda Kalesi","Oylum Höyük"]},
 80:{y:["Etli kömbe", "Tırşik"],u:["Yer fıstığı"],g:["Karatepe-Aslantaş","Hierapolis Kastabala","Zorkun Yaylası"]},
 81:{y:["Çerkez tavuğu", "Göbete", "Halüve", "Lepsi"],u:["Fındık","Bal"],g:["Güzeldere Şelalesi","Akçakoca","Efteni Gölü"]}

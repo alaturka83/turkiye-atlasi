@@ -32,7 +32,7 @@ function canliPanel() {
   if (!cnVar()) return `<p>Canlı yarışmada öğrenciler kendi telefonlarından katılır; soru tahtada görünür, öğrenciler haritada ile dokunarak cevap verir, puan tablosu anında oluşur.</p>
     <div class="uyari">Canlı yarışma bulut bağlantısı kurulunca açılacak. Şimdilik <b>Oyunlar</b> bölümündeki takım yarışmasını kullanabilirsiniz.</div>`;
   if (CN.rol === 'ogretmen' && CN.kod) return '<div id="cnOgr"></div>';
-  const oy = Object.entries(OYUNLAR), D = cnKayit();
+  const oy = Object.entries(OYUNLAR).filter(([, o]) => !o.canliYok), D = cnKayit();
   return `${D ? `<div class="box cndevam"><b>Yarım kalan yarışma: ${D.kod}</b><div class="row" style="margin-top:8px"><button class="btn" onclick="cnDevam()">▶ Devam et</button><button class="btn alt" onclick="cnEskiKapat()">Kapat</button></div></div>` : ''}<p class="sub" style="margin:0 0 10px">Oda açın; öğrenciler karekodu okutup adlarını yazarak katılsın.</p>
     <label class="f" for="cnO">Oyun</label><select id="cnO" onchange="CN.oyun=this.value">${oy.map(([k, o]) => `<option value="${k}" ${CN.oyun === k ? 'selected' : ''}>${o.e} ${esc(o.ad)} · ${esc(o.grp)}</option>`).join('')}</select>
     <div class="gayar" style="margin-top:10px"><div class="ayar"><label>Soru</label><div class="opt">${[5, 10, 15].map(v => `<button class="${CN.adet === v ? 'on' : ''}" onclick="CN.adet=${v};panel()">${v}</button>`).join('')}</div></div>
@@ -147,7 +147,7 @@ function cnLobiCiz() {
     k.innerHTML = `<div class="lbsol"><div class="lbqr">${qrSVG(cnKatilim(), 400)}</div><p>Karekodu telefonunun kamerasıyla okut</p></div>
       <div class="lbsag"><small>${esc(OYUNLAR[CN.oyun].e + ' ' + OYUNLAR[CN.oyun].ad)}</small><span class="lbk">Katılım kodu</span><b class="lbkod">${CN.kod.slice(0, 3)} ${CN.kod.slice(3)}</b>
       <p class="lbadr">Karekod okunmuyorsa: <b>${esc(siteAdresi().replace(/^https?:\/\//, '').replace(/index\.html$/, ''))}?katil</b></p><h3 id="lbS"></h3><div class="lbad" id="lbL"></div>
-      <div class="row"><button class="btn big" id="lbB" onclick="cnSoru()"></button><button class="btn alt" onclick="cnLobi(false)">Küçült</button></div></div>`;
+      <div class="row"><button class="btn big" id="lbB" onclick="cnSoru()"></button><button class="btn alt" onclick="cnLobi(false)">Küçült</button></div>${imzaHTML()}</div>`;
     document.body.appendChild(k);
   }
   $('#lbS').textContent = O.length ? O.length + ' öğrenci katıldı' : 'Öğrenciler bekleniyor…';
@@ -207,10 +207,10 @@ function cnTam(anahtar, h, ust) {
   if (!k) {
     k = document.createElement('div'); k.id = 'cnGiris';
     const yol = [...document.querySelectorAll('#gIl path.il')].map((p, i) => `<path d="${p.getAttribute('d')}" fill="${['#7fb2dc', '#ffb75e', '#8fd6c1', '#ff8a7a', '#c3b8e0'][i % 5]}"/>`).join('');
-    k.innerHTML = `<svg class="cnfon" viewBox="${FULL.join(' ')}" aria-hidden="true">${yol}</svg><div class="cnkart"></div>`; document.body.appendChild(k);
+    k.innerHTML = `<svg class="cnfon" viewBox="${FULL.join(' ')}" aria-hidden="true">${yol}</svg><div class="cnic"><div class="cnkart"></div>${imzaHTML()}</div>`; document.body.appendChild(k);
   }
   k.classList.toggle('ust', !!ust); // dik tutulurken de görünür (ad yazmak dikey tutuşta kolaydır)
-  if (k.dataset.a === anahtar) return; k.dataset.a = anahtar; k.lastElementChild.innerHTML = h;
+  if (k.dataset.a === anahtar) return; k.dataset.a = anahtar; k.querySelector('.cnkart').innerHTML = h;
 }
 const cnBagS = () => `<span id="cnBag" class="muted">${CN.kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''}</span>`;
 function cnOgrenciCiz() {

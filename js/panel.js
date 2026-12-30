@@ -7,7 +7,7 @@ function shell(o) {
   const tabs = o.tabs ? `<div class="seg">${o.tabs.map(([k, ad]) => `<button class="${k === o.cur ? 'on' : ''}" onclick="ptab('${k}')">${ad}</button>`).join('')}</div>` : '<div style="height:14px"></div>';
   clearTimeout(hashYaz.z); hashYaz.z = setTimeout(hashYaz, 0);
   if (o.hata !== false && !S.game && !['oyun', 'ogretmen'].includes(S.mode) && (AYAR.hataEposta || AYAR.hataForm)) o.body += hataHTML(o.title);
-  panelEl.innerHTML = `<div class="handle"></div><div class="ph"><div class="over">${o.over || ''}</div><div class="ttl"><h2>${o.title}</h2>${o.act || ''}</div>${o.sub ? `<p class="sub">${o.sub}</p>` : ''}${tabs}</div><div class="pb">${o.body}</div>`;
+  panelEl.innerHTML = `<div class="handle"></div><div class="ph"><div class="over">${o.over || ''}</div><div class="ttl"><h2>${o.title}</h2>${o.act || ''}</div>${o.sub ? `<p class="sub">${o.sub}</p>` : ''}${tabs}</div><div class="pb">${o.body}${imzaHTML()}</div>`;
 }
 function hataHTML(konu) {
   const yer = String(konu || '').replace(/<[^>]+>/g, '').trim(), adr = location.href;

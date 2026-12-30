@@ -2,7 +2,7 @@
    Siteyi yayınlayan kişi yalnızca bu dosyayı düzenler. */
 const AYAR = {
   // "Bu bilgi yanlış mı?" bildirimleri: e-posta adresi ya da bir Google Form bağlantısı (ikisi de boşsa düğme görünmez)
-  hataEposta: 'emrahpeksen@gmail.com',
+  hataEposta: '',
   hataForm: '',
   // Sitenin yayınlandığı adres (karekodlar bu adresle üretilir). Boşsa tarayıcıdaki adres kullanılır.
   siteAdresi: 'https://turkiye-atlasi-seven.vercel.app/',

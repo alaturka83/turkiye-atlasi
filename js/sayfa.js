@@ -1,16 +1,17 @@
 /* ================= YAZDIRILACAK SAYFALAR (çalışma kâğıdı, karekod sayfası, kılavuz) =================
    Sayfa sitenin içinde açılır; açılır pencere kullanılmaz, bu yüzden tarayıcı engeline takılmaz. */
-function sayfaAc(html, ad) {
+function sayfaAc(html, ad, yeni) { // yeni: aynı sayfayı başka sorularla yeniden üreten işlev
   if (window.AtlasAndroid) { const w = window.open('', '_blank'); w.document.open(); w.document.write(html); w.document.close(); return; } // uygulamanın kendi sayfa ekranı
   sayfaKapat();
   const D = new DOMParser().parseFromString(html, 'text/html'); D.querySelectorAll('script,.bar').forEach(e => e.remove());
   let css = [...D.querySelectorAll('style')].map(s => s.textContent).join('\n'); const kagit = (css.match(/@page\s*\{[^}]*\}/) || ['@page{size:A4;margin:12mm}'])[0];
   css = css.replace(/@page\s*\{[^}]*\}/g, '').replace(/(^|[\s,{}])body(?=\s*\{)/g, '$1.govde');
   const k = document.createElement('div'); k.id = 'sayfa'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', ad);
-  k.innerHTML = `<style>${kagit}</style><div class="syust"><button class="btn alt" id="syK" onclick="sayfaKapat()">‹ Atlasa dön</button><b>${esc(ad)}</b><button class="btn red" onclick="sayfaYazdir()">🖨️ Yazdır / PDF</button></div><div class="syic"><div class="syk"></div></div>`;
+  k.innerHTML = `<style>${kagit}</style><div class="syust"><button class="btn alt" id="syK" onclick="sayfaKapat()">‹ Atlasa dön</button><b>${esc(ad)}</b>${yeni ? '<button class="btn alt" id="syY">🔁 Yeni sorular</button>' : ''}<button class="btn red" onclick="sayfaYazdir()">🖨️ Yazdır / PDF</button></div><div class="syic"><div class="syk"></div></div>`;
   document.body.appendChild(k); document.body.classList.add('sayfali');
   const g = k.querySelector('.syk').attachShadow({ mode: 'open' });
   g.innerHTML = `<style>${css}\n@media screen{.govde{min-height:100%;padding:1px 0 20px}}</style><div class="govde">${D.body.innerHTML}</div>`;
+  if (yeni) k.querySelector('#syY').onclick = yeni;
   sayfaAc.ad = D.title || ad; sayfaBoy(); k.querySelector('#syK').focus();
 }
 // dar ekranda A4 sayfa ekrana sığacak kadar küçülür; yazdırmayı etkilemez
