@@ -21,7 +21,7 @@ function sunumKapat() {
   document.body.classList.remove('sunum', 'kalemde'); S.names = SN.eskiAd; $('#bNames').classList.toggle('on', S.names);
   ['#sunumBar', '#kalemTuval'].forEach(q => { const e = $(q); if (e) e.remove(); });
   gLbl.querySelectorAll('.snad').forEach(t => t.remove());
-  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+  try { if (document.fullscreenElement && !document.documentElement.classList.contains('mobil')) document.exitFullscreen(); } catch (e) { }
   labels(); setTimeout(() => dispatchEvent(new Event('resize')), 80);
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && SN.acik) sunumKapat(); });

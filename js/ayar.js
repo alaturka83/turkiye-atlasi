@@ -21,4 +21,6 @@ const AYAR = {
 /* hafif mod: akıllı tahta ve eski bilgisayarlar için animasyonsuz, köy verisi önceden yüklenmez */
 const HAFIF = (() => { try { if (/[?&]hafif=1/.test(location.search)) return true; if (/[?&]hafif=0/.test(location.search)) return false; return localStorage.getItem('tatlas_hafif') === '1'; } catch (e) { return false; } })();
 if (HAFIF) document.documentElement.classList.add('hafif');
+// dar ekran düzeni (harita üstte, panel altta); css/atlas.css ile aynı koşul
+const darMi = () => matchMedia('(max-width:860px) and (orientation:portrait),(max-width:860px) and (pointer:fine),(max-width:560px)').matches;
 function siteAdresi() { const a = (AYAR.siteAdresi || '').trim(); if (a) return a.replace(/[?#].*$/, '').replace(/([^/])$/, '$1' + (/\.html?$/.test(a) ? '' : '/')); return location.href.replace(/[?#].*$/, ''); }

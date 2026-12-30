@@ -101,7 +101,8 @@ function fitLabels(fs) {
 }
 function fontSize() { // ekranda sabit piksel boyutu
   const w = svg.clientWidth || 800, h = svg.clientHeight || 400, k = Math.min(w / VB[2], h / VB[3]) || 1;
-  const px = S.view === 'tr' ? Math.max(7.5, Math.min(12, w / 125)) : (w < 600 ? 11.5 : 14);
+  const z = window.MOBIL_Z || 1, u = w / z; // telefonda yazılar arayüzle aynı oranda küçülür
+  const px = z * (S.view === 'tr' ? Math.max(7.5, Math.min(12, u / 125)) : (u < 600 ? 11.5 : 14));
   return px / k;
 }
 function rescaleLabels() { fitLabels(fontSize()); koyBoyut(); noktaBoyut(); fizBoyut(); kesitBoyut(); komsuBoyut(); sunumBoyut(); krBoyut(); }
@@ -130,7 +131,7 @@ function fmtShort(v) { if (v === undefined) return ''; if (Math.abs(v) >= 1e6) r
 /* ================= GÖRÜNÜM (viewBox) ================= */
 function setVB(v) { VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); rescaleLabels(); }
 // sunumda bilgi kartının kapladığı genişlik (px): harita kalan alana sığdırılır
-function sagBosluk() { if (typeof SN === 'undefined' || !SN.acik || !SN.panel || innerWidth <= 860) return 0; const k = $('#snPanel'); return k ? Math.min(svg.clientWidth * .6, k.offsetWidth + 22) : 0; }
+function sagBosluk() { if (typeof SN === 'undefined' || !SN.acik || !SN.panel || darMi()) return 0; const k = $('#snPanel'); return k ? Math.min(svg.clientWidth * .6, k.offsetWidth + 22) : 0; }
 function fitBox(b, pad = .08) {
   let [x0, y0, x1, y1] = b; let w = x1 - x0, h = y1 - y0;
   x0 -= w * pad; y0 -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;

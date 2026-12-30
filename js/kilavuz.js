@@ -45,7 +45,7 @@ function klvGit(k) {
   klvNavCiz();
   if (!k) klvSlaytBasla();
   else if (!klvBul(k).ozel) { const img = a.querySelector('.kvp img'); const bas = () => { klvAdim(0, true); if (KLV.oyna) klvOyna(); }; if (img.complete) bas(); else img.onload = bas; }
-  if (matchMedia('(max-width:860px)').matches) { const n = $('#klvNav .on'); if (n) n.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  if (darMi()) { const n = $('#klvNav .on'); if (n) n.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 }
 function klvNavCiz() {
   const g = klvGorulen(), q = norm(KLV.ara || ''), V = klvVeri();

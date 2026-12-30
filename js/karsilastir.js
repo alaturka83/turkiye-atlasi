@@ -58,7 +58,7 @@ function krKur() {
 function krYerles() {
   if (!KR.acik) return;
   const b = $('#mapbox'), sunum = document.body.classList.contains('snbilgi');
-  const yan = !sunum && innerWidth > 860 && (KR.duzen === 'yan' || (KR.duzen === 'oto' && b.clientWidth / Math.max(1, b.clientHeight) > 2));
+  const yan = !sunum && !darMi() && (KR.duzen === 'yan' || (KR.duzen === 'oto' && b.clientWidth / Math.max(1, b.clientHeight) > 2));
   document.body.classList.toggle('kryan', yan);
 }
 addEventListener('resize', krYerles);
@@ -143,6 +143,6 @@ function panelKr() {
   const kay = [...new Set([A.kaynak, B.kaynak].filter(Boolean))].map(k => `<div class="src">Kaynak: ${esc(k)}</div>`).join('');
   shell({ over: 'Karşılaştırma', title: `${esc(krKisa(A))} ↔ ${esc(krKisa(B))}`, act: `<button class="tb" onclick="krKapat()" title="Karşılaştırmayı kapat" aria-label="Karşılaştırmayı kapat">✕</button>`, sub: 'İki harita birlikte hareket eder. Bir ile dokunarak iki değerini de görün.',
     body: `<div class="krks">${kt(A)}<button class="tb" onclick="krDegistir()" title="Haritaların yerini değiştir" aria-label="Haritaların yerini değiştir">⇄</button>${kt(B)}</div>${A.zaman ? nzHTML() : ''}${sec}${O.h}
-    ${innerWidth > 860 && !SN.acik ? `<div class="opt krd">${[['oto', 'Otomatik'], ['alt', 'Alt alta'], ['yan', 'Yan yana']].map(([k, a]) => `<button class="${KR.duzen === k ? 'on' : ''}" onclick="krDuzen('${k}')">${a}</button>`).join('')}</div>` : ''}<button class="lnk" onclick="krBaska()">⚖️ Başka bir konuyla karşılaştır</button>${liste}${kay}` });
+    ${!darMi() && !SN.acik ? `<div class="opt krd">${[['oto', 'Otomatik'], ['alt', 'Alt alta'], ['yan', 'Yan yana']].map(([k, a]) => `<button class="${KR.duzen === k ? 'on' : ''}" onclick="krDuzen('${k}')">${a}</button>`).join('')}</div>` : ''}<button class="lnk" onclick="krBaska()">⚖️ Başka bir konuyla karşılaştır</button>${liste}${kay}` });
 }
 function krBaska() { S.layer2 = null; S.kSec = true; if (GENIS.matches) S.konuAc = true; else S.ptab = 'konular'; render(); }

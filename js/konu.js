@@ -37,7 +37,9 @@ function konuMeta(l) {
   return '81 il · ' + (l.birim || 'değer');
 }
 function konuKart(l, L) { return `<button class="kt ${L && L.id === l.id ? 'on' : ''}" style="--kc:${KAT_RENK[l.kat] || '#64748b'}" onclick="konuTik('${l.id}')" title="${esc(l.ad)}"><span class="ki">${l.ik || '📊'}</span><span class="kx"><b>${esc(l.ad)}</b><small>${konuMeta(l)}</small></span><span class="kch">›</span></button>`; }
-function konuSec(g, k) { if (g) { S.kgrp = g; const G = KGRUP.find(x => x[0] === g); S.kacik = G[2].find(c => LAYERS.some(l => l.kat === c)) || G[2][0]; } if (k) S.kacik = k; konuAra(); }
+function konuSec(g, k) { if (g) { S.kgrp = g; const G = KGRUP.find(x => x[0] === g); S.kacik = G[2].find(c => LAYERS.some(l => l.kat === c)) || G[2][0]; } if (k) S.kacik = k; konuAra(); konuGoster(); }
+// alçak ekranda (yan tutulan telefon) seçilen grubun konuları görünür yere gelsin
+function konuGoster() { const g = $('#kList .kgrid'), k = g && g.closest('.pb'); if (!k) return; const a = g.getBoundingClientRect(), b = k.getBoundingClientRect(); if (a.top + 110 > b.bottom) k.scrollBy({ top: a.top + 118 - b.bottom, behavior: HAFIF ? 'auto' : 'smooth' }); }
 function konuGovde(L, q) {
   const v = norm(q || '');
   if (v) {

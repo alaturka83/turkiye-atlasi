@@ -160,6 +160,7 @@ async function cnOgrenciBasla(kod) {
   CN.rol = 'ogrenci'; CN.kod = kod || ''; document.documentElement.classList.add('ogrenci');
   CN.ad = cnAl('tatlas_cn_ad') || ''; CN.resim = cnAl('tatlas_cn_resim') || CN_RESIM[Math.floor(Math.random() * CN_RESIM.length)];
   try { CN.benim = JSON.parse(cnAl('tatlas_cn_cvp_' + kod)) || {}; } catch (e) { CN.benim = {}; }
+  try { CN.gec = JSON.parse(cnAl('tatlas_cn_g_' + kod)) || []; } catch (e) { CN.gec = []; }
   S.names = false; KM.acik = false; $('#bNames').classList.remove('on'); labels(); komsuGoster(); cnOgrenciCiz();
   document.documentElement.classList.remove('katiliyor');
   if (kod && cnAl('tatlas_cn_' + kod)) { CN.katildi = true; cnOgrenciCiz(); try { await cnBaglan(); cnOgrenciDinle(); } catch (e) { CN.katildi = false; cnOgrenciCiz(); cnUyar(cnHata(e)); } }
@@ -177,8 +178,8 @@ async function cnKatil() {
   try {
     await cnBaglan(); if (!await cnSureli(BULUT.odaVar(kod))) { olmadi('Bu kodla açık oda yok. Kodu tahtadan kontrol et.'); return; }
     await cnSureli(BULUT.katil(kod, CN.resim + ' ' + ad));
-    if (kod !== CN.kod) { CN.kod = kod; CN.benim = {}; history.replaceState(null, '', location.pathname + '?katil=' + kod); }
-    CN.ad = ad; CN.katildi = true; CN.cikti = false; cnSakla('tatlas_cn_' + kod, '1'); cnSakla('tatlas_cn_ad', ad); cnSakla('tatlas_cn_resim', CN.resim); cnOgrenciDinle(); cnOgrenciCiz(); cnUyanik(true);
+    if (kod !== CN.kod) { CN.kod = kod; CN.benim = {}; CN.gec = []; history.replaceState(null, '', location.pathname + '?katil=' + kod); }
+    CN.ad = ad; CN.katildi = true; CN.cikti = false; CN.raporlu = false; cnSakla('tatlas_cn_' + kod, '1'); cnSakla('tatlas_cn_ad', ad); cnSakla('tatlas_cn_resim', CN.resim); cnOgrenciDinle(); cnOgrenciCiz(); cnUyanik(true);
   } catch (e) { olmadi(/permission-denied/.test(e.code || '') ? 'Bu yarışma bitmiş ya da kapatılmış.' : cnHata(e)); }
 }
 function cnOgrenciDinle() {
@@ -186,7 +187,7 @@ function cnOgrenciDinle() {
   CN.ab.push(BULUT.odaDinle(CN.kod, (v, kopuk) => { if (!v && kopuk) { cnBagYaz(true); return; } CN.veri = v || { durum: 'kapali' }; cnDegisti(); cnBagYaz(kopuk); if (!v) cnAyril(); }, h));
   CN.ab.push(BULUT.benDinle(CN.kod, var_ => { if (!var_ && CN.katildi && CN.veri.durum !== 'kapali') setTimeout(() => { if (CN.veri.durum !== 'kapali' && CN.katildi) { CN.katildi = false; cnAyril(); CN.cikti = true; cnOgrenciCiz(); } }, 1200); }, () => { }));
 }
-function cnAyril() { cnBirak(); clearInterval(CN.ot); cnUyanik(false);['', 'cvp_', 't_'].forEach(k => cnSakla('tatlas_cn_' + k + CN.kod, null)); CN.benim = {}; CN.sec = null; }
+function cnAyril() { cnBirak(); clearInterval(CN.ot); cnUyanik(false);['', 'cvp_', 't_', 'g_'].forEach(k => cnSakla('tatlas_cn_' + k + CN.kod, null)); CN.benim = {}; CN.sec = null; }
 /* tam ekran karşılama: ad yazma, bekleme ve bitiş ekranları */
 function cnTam(anahtar, h, ust) {
   let k = $('#cnGiris');
@@ -204,6 +205,7 @@ function cnOgrenciCiz() {
   const V = CN.veri || {}, d = V.durum, ben = (V.puan || {})[CN.uid], puan = ben ? +ben.puan || 0 : 0, sira = () => Object.entries(V.puan || {}).sort((a, b) => b[1].puan - a[1].puan).findIndex(x => x[0] === CN.uid) + 1;
   const il = p => IL[p] ? IL[p].a : '', kim = `<div class="cnbres">${CN.resim}</div>`;
   if (!CN.katildi) {
+    if (d === 'kapali' && CN.raporlu) return; // oda kapansa da öğrenci kendi sonucunu görmeye devam eder
     if (d === 'kapali') { cnTam('kapali', `<div class="cnbres">👏</div><h1>Oda kapandı</h1><p>Katıldığın için teşekkürler!</p><button class="btn big" onclick="location.href=location.pathname">🗺️ Atlası aç</button>`, true); return; }
     cnTam('form' + CN.kod + !!CN.cikti, `<div class="cnbas"><span class="cnlogo">TR</span><span>Türkiye Atlası<b>Canlı yarışma</b></span></div>
       <h1>${CN.cikti ? 'Odadan çıkarıldın' : 'Yarışmaya katıl'}</h1>${CN.cikti ? '<p>Yeniden katılmak için uygun bir ad yaz.</p>' : ''}
@@ -216,35 +218,86 @@ function cnOgrenciCiz() {
   if (!d) { cnTam('bag', `${kim}<h1>Bağlanılıyor…</h1>${cnBagS()}`); return; }
   if (d === 'kapali') { CN.katildi = false; cnOgrenciCiz(); return; }
   if (d === 'bekle') { cnTam('bekle', `${kim}<h1>Hoş geldin ${esc(CN.ad)}!</h1><p>Öğretmenin yarışmayı başlatmasını bekle.</p><div class="cnnokta"><i></i><i></i><i></i></div>${cnBagS()}`); return; }
-  if (d === 'bitti') { clearInterval(CN.ot); cnUyanik(false); const s = sira(); cnTam('bitti' + s + '/' + puan, `<div class="cnbres">${s && s <= 3 ? ['🥇', '🥈', '🥉'][s - 1] : '🏁'}</div><h1>${s ? s + '. oldun!' : 'Yarışma bitti'}</h1><p class="cnbp"><b>${puan}</b> puan</p><p>${s && s <= 3 ? 'Tebrikler' : 'Eline sağlık'} ${esc(CN.ad)}!</p>`, true); return; }
-  cnTam();
-  let h = '';
-  if (d === 'soru' && V.soru) {
-    const n = +V.soru.n;
-    if (CN.sonN !== n) cnYeniSoru(n);
-    h = `<div class="cnust"><span>Soru ${n}/${+V.soru.toplam}</span><span>${puan} puan</span></div><div class="cnsure"><i id="cnSb"></i></div><div class="qcard">${cnTemiz(V.soru.kart)}</div>${CN.benim[n] ? '<p class="cnok">✔ Cevabın gönderildi. Sonucu bekle.</p>'
-      : CN.sec ? '<button class="btn big cngon" id="cnGonder" onclick="cnGonder()">Cevabı gönder</button><p class="cnnot">Turuncu ili seçtin. Değiştirmek için başka ile dokun.</p>' : '<p class="cnyon">👈 Haritada doğru ile dokun.</p><p class="cnnot">İller küçük geliyorsa iki parmağınla ya da + ile yakınlaştır.</p>'}`;
-  } else if (d === 'cevap' && V.sonuc) {
-    clearInterval(CN.ot); CN.sec = null;
-    const n = V.sonuc.n, c = CN.benim[n], ok = !!c && V.sonuc.dogru.includes(c);
-    if (CN.sonS !== n) { CN.sonS = n; if (ok && navigator.vibrate) try { navigator.vibrate(60); } catch (e) { } }
-    h = `<div class="cnsn ${ok ? 'ok' : 'no'}">${ok ? '✅ Doğru!' : c ? '❌ Yanlış' : '⏱️ Süre doldu'}</div><p>Doğru cevap: <b>${V.sonuc.dogru.map(il).join(', ')}</b></p>${c && !ok ? `<p>Senin cevabın: <b>${il(c)}</b></p>` : ''}<p>${ok && ben ? '+' + (+ben.son || 0) + ' puan · ' : ''}Toplam <b>${puan}</b> puan${sira() ? ` · <b>${sira()}.</b> sıradasın` : ''}</p>`;
-    document.querySelectorAll('.cndogru').forEach(e => e.classList.remove('cndogru')); V.sonuc.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru'));
+  if (d === 'bitti') {
+    clearInterval(CN.ot); cnUyanik(false); if (CN.raporlu) return; CN.raporlu = true; const R = cnRapor(sira(), puan, Object.keys(V.puan || {}).length);
+    cnTam('bitti', R.h, true); $('#cnGiris').classList.add('rapor'); if (R.iyi) konfeti(); return;
   }
-  panelEl.innerHTML = `<div class="ph cnph"><span class="cnpr">${CN.resim}</span><b>${esc(CN.ad)}</b></div><div class="pb cnogr">${h}${cnBagS()}</div>`; cnSureCiz();
+  cnTam();
+  const def = Object.prototype.hasOwnProperty.call(OYUNLAR, V.oyun) ? OYUNLAR[V.oyun] : OYUNLAR.il, D = CN.gec.filter(g => g.ok).length, n = d === 'soru' ? V.soru && +V.soru.n : V.sonuc && +V.sonuc.n;
+  if (!n) return;
+  let h = '';
+  if (d === 'soru') {
+    if (CN.sonN !== n) cnYeniSoru(n);
+    h = `<div class="qcard" style="--c1:${def.bg[0]};--c2:${def.bg[1]}">${cnTemiz(V.soru.kart)}</div>${CN.benim[n] ? '<div class="cnbek"><i></i><b>Cevabın gönderildi</b><span>Sonuç birazdan açıklanacak.</span></div>'
+      : CN.sec ? '<button class="btn big cngon" id="cnGonder" onclick="cnGonder()">Cevabı gönder</button><p class="cnnot">Turuncu ili seçtin. Değiştirmek için başka ile dokun.</p>' : '<p class="cnyon">👈 Haritada doğru ile dokun.</p>'}`;
+  } else {
+    clearInterval(CN.ot); CN.sec = null; cnSonucIsle(V, n, ben, sira()); h = cnDonut(V, n, ben, sira());
+  }
+  const hud = CN.gec.filter(g => g.ok).length, yan = CN.gec.length - hud;
+  shell({ hata: false, over: `${def.e} ${esc(def.ad)} · ${CN.resim} ${esc(CN.ad)}`, title: `Soru ${n} / ${+((V.soru || {}).toplam || V.adet)}`, act: `<span class="pill cnsn2" id="cnKs">${d === 'soru' ? '' : '⏱️'}</span>`,
+    body: `<div class="cnsure"><i id="cnSb"${d === 'soru' ? '' : ' style="width:0"'}></i></div><div class="hud"><div><span>Puan</span><b>${puan}</b></div><div><span>Sıra</span><b>${sira() ? sira() + '.' : '–'}</b></div><div><span>Doğru</span><b style="color:#16a34a">${hud}</b></div><div><span>Yanlış</span><b style="color:#dc2626">${yan}</b></div></div>${h}${kilitDugme()}${cnBagS()}` });
+  panelEl.classList.add('cnogp'); cnSureCiz(); if (d === 'cevap') cnHaritaSonuc(V, n);
+}
+/* ---------- öğrenciye geri bildirim ---------- */
+const cnSoruAd = kart => { const k = document.createElement('div'); k.innerHTML = cnTemiz(kart); const b = k.querySelector('.qk'); const t = b ? b.textContent.trim() : ''; if (b) b.remove(); return [t, k.textContent.replace(/\s+/g, ' ').trim()]; };
+function cnSonucIsle(V, n, ben, sira) { // her soru bir kez işlenir; sayfa yenilense de geçmiş kalır
+  if (CN.gec.some(g => g.n === n)) return;
+  const c = CN.benim[n] || 0, ok = !!c && V.sonuc.dogru.includes(c), once = CN.gec.length ? CN.gec[CN.gec.length - 1].sira : 0;
+  CN.gec.push({ n, c, ok, dogru: V.sonuc.dogru.slice(0, 81), kaz: ok && ben ? +ben.son || 0 : 0, soru: V.soru ? cnSoruAd(V.soru.kart) : ['', ''], sira, once });
+  cnSakla('tatlas_cn_g_' + CN.kod, CN.gec); if (navigator.vibrate) try { navigator.vibrate(ok ? 60 : c ? [40, 70, 40] : 30); } catch (e) { }
+}
+// iki il arası kuş uçuşu uzaklık ve yön: "yaklaşık 390 km kuzeydoğusunda"
+function cnYon(a, b) {
+  const x = IL[b].l[0] - IL[a].l[0], y = IL[a].l[1] - IL[b].l[1], k = Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8;
+  return [Math.max(10, Math.round(ksKm(IL[a].l, IL[b].l) / 10) * 10), ['kuzeyinde', 'kuzeydoğusunda', 'doğusunda', 'güneydoğusunda', 'güneyinde', 'güneybatısında', 'batısında', 'kuzeybatısında'][k]];
+}
+const cnIlAd = L => L.slice(0, 5).map(p => IL[p] ? IL[p].a : '').filter(Boolean).join(', ') + (L.length > 5 ? ` ve ${L.length - 5} il daha` : '');
+const CN_ISARET = { ok: '<path d="M15 27l8 8 15-17"/>', no: '<path d="M17 17l18 18M35 17L17 35"/>', bos: '<path d="M26 14v13l8 5"/>' };
+function cnDonut(V, n, ben, sira) {
+  const g = CN.gec.find(x => x.n === n), t = g.ok ? 'ok' : g.c ? 'no' : 'bos', top = Object.keys(V.puan || {}).length, tek = g.dogru.length === 1 ? IL[g.dogru[0]] : null, hiz = Math.max(0, g.kaz - 10);
+  let seri = 0; for (let i = CN.gec.length - 1; i >= 0 && CN.gec[i].ok; i--) seri++;
+  const bas = g.ok ? hiz >= 7 ? 'Doğru, çok hızlısın!' : 'Doğru cevap!' : g.c ? 'Bu kez olmadı' : 'Süre doldu', fark = g.once && sira ? g.once - sira : 0;
+  const satir = g.ok ? `<div class="cnpy"><span><b>+10</b>doğru cevap</span><span><b>+${hiz}</b>hız</span><span class="t"><b>+${g.kaz}</b>puan</span></div>`
+    : `<div class="cnkr">${g.c ? `<div class="no"><small>Senin cevabın</small><b>${esc(IL[g.c].a)}</b></div>` : ''}<div class="ok"><small>${tek || g.dogru.length === 1 ? 'Doğru cevap' : 'Doğru iller'}</small><b>${esc(cnIlAd(g.dogru))}</b></div></div>`;
+  let bilgi = '';
+  if (tek && g.c && !g.ok) { const [k, y] = cnYon(g.c, tek.p); bilgi = `<b>${esc(tek.a)}</b>, seçtiğin ilin yaklaşık ${k} km ${y}. ${esc(BOLGE_OF[tek.p])} Bölgesi'nde yer alır.`; }
+  else if (tek) bilgi = `<b>${esc(tek.a)}</b> ${esc(BOLGE_OF[tek.p])} Bölgesi'ndedir. Plaka kodu ${plk(tek.p)}.`;
+  else if (g.ok) bilgi = `<b>${esc(IL[g.c].a)}</b> doğru illerden biri. ${g.dogru.length > 1 ? `Diğerleri: ${esc(cnIlAd(g.dogru.filter(p => p !== g.c)))}.` : ''}`;
+  return `<div class="cndon ${t}" role="status"><div class="cndb"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/>${CN_ISARET[t]}</svg><div><h3>${bas}</h3><p>${g.ok ? seri >= 3 ? `🔥 Üst üste ${seri} doğru!` : 'Böyle devam et.' : g.c ? 'Haritada doğru yerine bak, bir dahakine bilirsin.' : 'Emin olmasan da bir il seçip göndermeyi dene.'}</p></div></div>
+    ${satir}${bilgi ? `<p class="cnbl">${bilgi}</p>` : ''}</div>
+    <div class="cnalt"><span>👥 ${top > 1 ? `${+V.sonuc.dogruSayi} / ${top} öğrenci bildi` : 'Sonuç açıklandı'}</span>${sira ? `<span>${sira}. sıradasın${fark > 0 ? ` <b class="yk">▲ ${fark}</b>` : fark < 0 ? ` <b class="dk">▼ ${-fark}</b>` : ''}</span>` : ''}</div>`;
+}
+// haritada: doğru il yeşil ve adıyla, yanlış seçim kırmızı ve adıyla; ikisi birden görünecek kadar yakınlaşır
+function cnHaritaSonuc(V, n) {
+  const g = CN.gec.find(x => x.n === n), ilk = CN.sonH !== n; CN.sonH = n; cnTemizle();
+  g.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru')); if (g.c && !g.ok) ilPaths[g.c].classList.add('cnyanlis');
+  const L = [...(g.dogru.length <= 6 ? g.dogru : g.ok ? [g.c] : []).map(p => [p, 'ok']), ...(g.c && !g.ok ? [[g.c, 'no']] : [])];
+  const yaz = () => { gLbl.querySelectorAll('.cnad').forEach(t => t.remove()); if (CN.veri.durum !== 'cevap') return; const f = fontSize() * 1.6; L.forEach(([p, c]) => gLbl.appendChild(el('text', { x: IL[p].l[0], y: IL[p].l[1], 'font-size': f, class: 'cnad ' + c }, IL[p].a))); };
+  if (ilk && !g.ok && g.dogru.length === 1) {
+    const bb = [...g.dogru, ...(g.c ? [g.c] : [])].map(p => IL[p].bb), b = [Math.min(...bb.map(q => q[0])), Math.min(...bb.map(q => q[1])), Math.max(...bb.map(q => q[2])), Math.max(...bb.map(q => q[3]))], ek = Math.max(0, FULL[2] * .34 - (b[2] - b[0])) / 2;
+    animVB(fitBox([b[0] - ek, b[1], b[2] + ek, b[3]], .15), 700); setTimeout(yaz, HAFIF ? 30 : 760);
+  } else yaz();
+}
+const cnTemizle = () => { document.querySelectorAll('.cnsec,.cndogru,.cnyanlis').forEach(e => e.classList.remove('cnsec', 'cndogru', 'cnyanlis')); gLbl.querySelectorAll('.cnad').forEach(t => t.remove()); };
+function cnRapor(s, puan, top) {
+  const D = CN.gec.filter(g => g.ok).length, T = Math.max(CN.gec.length, 1), y = Math.round(D / T * 100), iyi = (s && s <= 3 && puan > 0) || y >= 60, kac = CN.gec.filter(g => !g.ok);
+  const soz = y >= 90 ? 'muhteşem bir sonuç!' : y >= 60 ? 'çok iyi iş çıkardın!' : y >= 30 ? 'iyi bir başlangıç yaptın.' : 'haritaya biraz daha bakarsan hızla ilerlersin.';
+  return { iyi, h: `<div class="cnrp"><div class="cnrs"><div class="cnbres">${s && s <= 3 && puan > 0 ? ['🥇', '🥈', '🥉'][s - 1] : CN.resim}</div><h1>${s ? `${s}. oldun!` : 'Yarışma bitti'}</h1><p>${esc(CN.ad)}, ${soz}</p>
+      <div class="cnrk"><div><b>${puan}</b><small>puan</small></div><div><b>${D}/${CN.gec.length}</b><small>doğru</small></div><div><b>%${y}</b><small>başarı</small></div></div><button class="btn big" onclick="location.href=location.pathname">🗺️ Atlası aç</button></div>
+    <div class="cnrl"><h2>${kac.length ? 'Cevapların' : 'Hepsini bildin!'}</h2><div class="cnrg">${CN.gec.map(g => `<div class="${g.ok ? 'ok' : 'no'}"><i>${g.ok ? '✓' : '✕'}</i><span><small>${g.n}. ${esc(g.soru[0])}</small><b>${esc(g.soru[1] || cnIlAd(g.dogru))}</b>${g.ok ? '' : `<em>${g.c ? `Sen: ${esc(IL[g.c].a)} · ` : 'Boş · '}Doğrusu: ${esc(cnIlAd(g.dogru.slice(0, 3)))}</em>`}</span><u>${g.ok ? '+' + g.kaz : '0'}</u></div>`).join('')}</div></div></div>` };
 }
 function cnYeniSoru(n) {
-  CN.sonN = n; CN.sec = null; document.querySelectorAll('.cnsec,.cndogru').forEach(e => e.classList.remove('cnsec', 'cndogru'));
+  CN.sonN = n; CN.sec = null; cnTemizle();
   // sayfa yenilenirse süre baştan başlamasın
   let t = null; try { t = JSON.parse(cnAl('tatlas_cn_t_' + CN.kod)); } catch (e) { }
   CN.alindi = t && t.n === n ? t.t : Date.now(); cnSakla('tatlas_cn_t_' + CN.kod, { n, t: CN.alindi });
   if (CN.benim[n] && ilPaths[CN.benim[n]]) ilPaths[CN.benim[n]].classList.add('cnsec');
-  if (S.view === 'tr') setVB(homeBox());
+  if (S.view === 'tr') { if (CN.sonH) animVB(homeBox(), 350); else setVB(homeBox()); }
   clearInterval(CN.ot); CN.ot = setInterval(cnSureCiz, 250);
 }
 const cnKalan = () => (CN.veri.soru ? +CN.veri.soru.sure || 20 : 20) - (Date.now() - CN.alindi) / 1000;
 function cnSureCiz() {
-  if (CN.veri.durum !== 'soru') return; const b = $('#cnSb'), k = cnKalan();
+  if (CN.veri.durum !== 'soru') return; const b = $('#cnSb'), k = cnKalan(), y = $('#cnKs'); if (y) { y.textContent = '0:' + String(Math.max(0, Math.ceil(k))).padStart(2, '0'); y.classList.toggle('az', k < 6); }
   if (b) { b.style.width = Math.max(0, Math.min(100, k / (+CN.veri.soru.sure || 20) * 100)) + '%'; b.classList.toggle('az', k < 6); }
   if (k < 2 && CN.sec && !CN.gonderiyor) cnGonder(); // seçip göndermeyi unutanın cevabı süre bitmeden gider
 }
