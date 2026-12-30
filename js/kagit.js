@@ -88,22 +88,22 @@ function kagitHTML() {
 }
 function kagitAc() {
   const uret = () => {
-    const w = window.open('', '_blank'); if (!w) { toast('Açılır pencere engellendi. Tarayıcıda açılır pencerelere izin verin.'); return; }
-    w.document.open(); w.document.write(kagitHTML()); w.document.close();
+    try { sayfaAc(kagitHTML(), 'Çalışma kâğıdı'); } catch (e) { console.error(e); toast('Çalışma kâğıdı oluşturulamadı. Sayfayı yenileyip tekrar deneyin.'); }
   };
-  if (KG.tur === 'fiziki' && !window.FIZ) fizYukle().then(uret); else uret();
+  if (KG.tur === 'fiziki' && !window.FIZ) fizYukle().then(uret, yuklemeHata); else uret();
 }
 function kagitPanel() {
   const opt = (k, v, ad) => `<button class="${KG[k] === v ? 'on' : ''}" onclick="KG.${k}=${typeof v === 'string' ? `'${v}'` : v};panel()">${ad}</button>`;
-  return `<p class="sub" style="margin:0 0 10px">Bir etkinlik türü seçin; her basışta sorular yeniden karışır. Sayfa A4 olarak açılır, yazdırabilir ya da PDF olarak kaydedebilirsiniz.</p>
+  return `<p class="sub" style="margin:0 0 10px">Bir etkinlik türü seçin; her basışta sorular yeniden karışır.</p>
     <div class="kgtur">${KG_TUR.map(t => `<button class="${KG.tur === t[0] ? 'on' : ''}" onclick="KG.tur='${t[0]}';panel()"><span>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>
     <div class="gayar">
       ${['bolge', 'komsu'].includes(KG.tur) ? '' : `<div class="ayar"><label for="kgK">Kapsam</label><select id="kgK" onchange="KG.kapsam=this.value;panel()"><option value="">Tüm Türkiye</option>${Object.keys(BOLGELER).map(b => `<option ${KG.kapsam === b ? 'selected' : ''} value="${b}">${b} Bölgesi</option>`).join('')}</select></div>`}
       ${['il', 'plaka', 'fiziki', 'urun'].includes(KG.tur) ? `<div class="ayar"><label>Soru sayısı</label><div class="opt">${opt('adet', 6, '6')}${opt('adet', 10, '10')}${opt('adet', 15, '15')}${opt('adet', 20, '20')}</div></div>` : ''}
     </div>
-    <label class="f" for="kgB">Başlık (isteğe bağlı)</label><input type="text" id="kgB" value="${esc(KG.baslik)}" placeholder="ör. Karadeniz Bölgesi illeri" oninput="KG.baslik=this.value">
-    <label class="f" for="kgS">Sınıf / ders (isteğe bağlı)</label><input type="text" id="kgS" value="${esc(KG.sinif)}" placeholder="ör. 4-A · Sosyal Bilgiler" oninput="KG.sinif=this.value">
+    <div class="kgalan"><div><label class="f" for="kgB">Başlık (isteğe bağlı)</label><input type="text" id="kgB" value="${esc(KG.baslik)}" placeholder="ör. Karadeniz Bölgesi illeri" oninput="KG.baslik=this.value"></div>
+    <div><label class="f" for="kgS">Sınıf / ders (isteğe bağlı)</label><input type="text" id="kgS" value="${esc(KG.sinif)}" placeholder="ör. 4-A · Sosyal Bilgiler" oninput="KG.sinif=this.value"></div></div>
+    <div class="kgalan">
     <label class="kmac"><input type="checkbox" ${KG.ad ? 'checked' : ''} onchange="KG.ad=this.checked"> Ad, sınıf ve numara satırı</label>
-    <label class="kmac"><input type="checkbox" ${KG.cevap ? 'checked' : ''} onchange="KG.cevap=this.checked"> Cevap anahtarını ikinci sayfaya ekle</label>
-    <button class="btn big" onclick="kagitAc()">📝 Çalışma kâğıdını oluştur</button>`;
+    <label class="kmac"><input type="checkbox" ${KG.cevap ? 'checked' : ''} onchange="KG.cevap=this.checked"> Cevap anahtarını ikinci sayfaya ekle</label></div>
+    <button class="btn big yapis" onclick="kagitAc()">📝 Çalışma kâğıdını oluştur</button>`;
 }

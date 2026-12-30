@@ -61,7 +61,7 @@ function komsuKenarCiz(L) {
     const aci = sol && ust ? 225 : sol && alt ? 135 : sag && ust ? 315 : sag && alt ? 45 : sol ? 180 : sag ? 0 : ust ? 270 : 90, ok = `<i class="kmok" style="transform:rotate(${aci}deg)">→</i>`;
     const B = KOMSU.baskent.find(b => b[0] === c.ad), km = B ? kmUzak(B[2], B[3]) : 0;
     let st;
-    if (sol || sag) { const y = Math.max(16, Math.min(H - 16, sy)); st = (sol ? 'left:8px;' : `right:${ek ? ek : y < 230 ? 60 : 8}px;`) + `top:${y}px`; }
+    if (sol || sag) { const y = Math.max(16, Math.min(H - 16, sy)); st = (sol ? 'left:8px;' : `right:${ek ? ek : y < 230 * (window.MOBIL_Z || 1) ? 60 * (window.MOBIL_Z || 1) : 8}px;`) + `top:${y}px`; }
     else { const x = Math.max(60, Math.min(W - 120, sx)); st = `left:${x}px;` + (ust ? 'top:8px' : 'bottom:8px'); }
     return `<button class="kmc ${sol ? 'sol' : sag ? 'sag' : ''}" style="${st}" onclick="komsuGit(${c.x},${c.y})" title="${esc(c.ad)} (${esc(B ? B[1] : '')} başkenti) · Ankara'ya kuş uçuşu ≈ ${km} km">${sag ? '' : ok + ' '}<b>${esc(c.ad)}</b><small>${km} km</small>${sag ? ' ' + ok : ''}</button>`;
   }).join('');

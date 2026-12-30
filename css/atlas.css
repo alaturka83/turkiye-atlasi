@@ -28,7 +28,7 @@ nav.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15
 .sres div:hover,.sres div.on{background:var(--chip)}
 .sres small{color:var(--soft)}
 /* ---------- yerleşim ---------- */
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,26vw,460px);gap:14px;padding:14px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(calc(360px*var(--z,1)),26vw,calc(460px*var(--z,1)));gap:calc(14px*var(--z,1));padding:calc(14px*var(--z,1))}
 .mapcard{background:var(--card);border-radius:var(--r);box-shadow:0 1px 3px rgba(15,23,42,.06),0 6px 24px rgba(15,23,42,.05);padding:12px;display:flex;flex-direction:column;min-height:0}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;min-height:38px}
 .crumb{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-right:auto;min-width:0}
@@ -355,7 +355,7 @@ body[data-v=ilce] #map .ilce.sel{fill:#fffdf5!important;stroke:#dc2626;stroke-wi
 /* iki sütunlu konu düzeni */
 .kpanel{display:none}
 @media (min-width:1360px){
-  body.konu2 main{grid-template-columns:minmax(0,1fr) clamp(360px,27vw,440px) clamp(290px,20vw,340px)}
+  body.konu2 main{grid-template-columns:minmax(0,1fr) clamp(calc(360px*var(--z,1)),27vw,calc(440px*var(--z,1))) clamp(calc(290px*var(--z,1)),20vw,calc(340px*var(--z,1)))}
   body.konu2 .kpanel{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);box-shadow:0 1px 3px rgba(15,23,42,.06),0 6px 24px rgba(15,23,42,.05);min-height:0;overflow:hidden}
 }
 .kpanel .kph{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
@@ -488,7 +488,7 @@ circle.fzdot.on{stroke:#dc2626;stroke-width:2.5}
 .fzgrp .list .li{background:#fff}
 .list .li.on{background:#fef2f2;box-shadow:inset 3px 0 0 #dc2626}
 .list .li .nm small br+*{display:block}
-@media (min-width:1360px){body.konu2.fizmod main{grid-template-columns:minmax(0,1fr) clamp(270px,19vw,300px) clamp(340px,25vw,410px)}}
+@media (min-width:1360px){body.konu2.fizmod main{grid-template-columns:minmax(0,1fr) clamp(calc(270px*var(--z,1)),19vw,calc(300px*var(--z,1))) clamp(calc(340px*var(--z,1)),25vw,calc(410px*var(--z,1)))}}
 .tiles.fzt3{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .tiles.fzt3 .tile b{white-space:nowrap;overflow:visible}
 
@@ -682,8 +682,8 @@ html.hafif #map .fzv.halka{animation:none;opacity:.8}
 @keyframes sars{0%,100%{transform:translate(0,0)}8%{transform:translate(-6px,2px) rotate(-.3deg)}16%{transform:translate(7px,-3px) rotate(.3deg)}24%{transform:translate(-8px,1px)}32%{transform:translate(6px,3px) rotate(.2deg)}40%{transform:translate(-5px,-2px)}50%{transform:translate(4px,2px)}60%{transform:translate(-3px,-1px)}72%{transform:translate(2px,1px)}85%{transform:translate(-1px,0)}}
 /* başkent kenar etiketleri */
 .kmkenar{position:absolute;inset:0;pointer-events:none;z-index:3}
-.kmc{position:absolute;pointer-events:auto;transform:translateY(-50%);display:inline-flex;align-items:baseline;gap:5px;background:rgba(255,255,255,.95);border:1px solid #e7d6c9;border-radius:999px;padding:3px 9px;font:inherit;font-size:11.5px;color:#7c2d12;box-shadow:0 1px 3px rgba(15,23,42,.12);cursor:pointer;white-space:nowrap}
-.kmc b{font-weight:800}.kmc small{color:#64748b;font-weight:600;font-size:10.5px}
+.kmc{position:absolute;pointer-events:auto;transform:translateY(-50%);display:inline-flex;align-items:baseline;gap:.45em;background:rgba(255,255,255,.95);border:1px solid #e7d6c9;border-radius:999px;padding:.26em .8em;font:inherit;font-size:calc(11.5px*var(--z,1));color:#7c2d12;box-shadow:0 1px 3px rgba(15,23,42,.12);cursor:pointer;white-space:nowrap}
+.kmc b{font-weight:800}.kmc small{color:#64748b;font-weight:600;font-size:.91em}
 .kmc:hover{border-color:#c2410c;background:#fff7ed}
 .kmc[style*="top:8px"],.kmc[style*="bottom:8px"]{transform:translateX(-50%)}
 html.hafif .kmc{box-shadow:none}
@@ -1070,8 +1070,24 @@ html.ogrenci .cnph{display:flex;align-items:center;gap:8px;padding:10px 14px;fon
 /* tarayıcı çubukları ekranı daraltınca (js/yatay.js "alcak" sınıfını koyar) */
 html.alcak aside.panel .ph .sub{display:none}html.alcak .ph{padding-top:7px}html.alcak .ttl h2{font-size:18px}html.alcak .seg button{padding-top:6px;padding-bottom:6px}html.alcak .pb{padding-top:8px}html.alcak #kAra{padding:6px 12px;margin-bottom:7px!important}
 html.alcak aside.panel #kList .kseg button{flex-direction:row;justify-content:center;gap:4px}html.alcak aside.panel #kList .kseg button small{display:none}
-/* ===== telefon ve tablet: arayüz Android uygulamasındaki oranda küçülür (--z, js/yatay.js). Harita küçültülmez; dokunma yerleri şaşmaz ===== */
-html.mobil header,html.mobil .bar,html.mobil .mapfoot,html.mobil .zoom,html.mobil aside.panel,html.mobil aside.kpanel,html.mobil .sunumbar,html.mobil .snpanel,html.mobil .derskart,html.mobil #cnGiris,html.mobil .toast,html.mobil .klvhos,html.mobil #kilavuz{zoom:var(--z,1)}
-html.mobil:not(.dikey) main{grid-template-columns:minmax(0,1fr) 35vw!important}
-html.mobil .mapcard{padding:6px}
+/* ===== her ekran 1920×1080 görünümüne göre ölçeklenir (--z, js/yatay.js); telefonda oran Android uygulamasıyla aynıdır. Harita ölçeklenmez, dokunma yerleri şaşmaz ===== */
+html.olcek header,html.olcek .bar,html.olcek .mapfoot,html.olcek .zoom,html.olcek aside.panel,html.olcek aside.kpanel,html.olcek .sunumbar,html.olcek .snpanel,html.olcek .derskart,html.olcek #cnGiris,html.olcek .toast,html.olcek .klvhos,html.olcek #kilavuz,html.olcek .tip,html.olcek .syust{zoom:var(--z,1)}
+html.telefon:not(.dikey) main{grid-template-columns:minmax(0,1fr) 35vw!important}
+html.telefon .mapcard{padding:6px}
 .pb .cndon .cnbl{margin:10px 0 0}html.alcak .crumb b{font-size:14.5px;line-height:1.1}
+/* ===== öğretmen araçları: kaydırmadan tek ekran ===== */
+.kgalan{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 12px;margin-bottom:10px}.kgalan .kmac{margin:4px 0}
+@media (min-width:1360px){
+  body.ogrm main{grid-template-columns:minmax(0,1fr) clamp(calc(560px*var(--z,1)),36vw,calc(700px*var(--z,1)))}
+  body.ogrm .kgtur{grid-template-columns:repeat(4,1fr)}body.ogrm .ogr2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}body.ogrm .ogr2 h3{margin-top:0}
+  body.ogrm .kkt{flex-direction:column}
+}
+html.telefon body.ogrm:not(.sunum) main{grid-template-columns:minmax(0,1fr) 46vw!important}
+html.telefon body.ogrm .kgtur{grid-template-columns:repeat(4,1fr)}html.telefon .kgtur button small{display:none}html.telefon .kgtur button{padding:6px 3px}
+.btn.yapis{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px 6px #f8fafc}
+/* ===== yazdırılacak sayfa ekranı ===== */
+#sayfa{position:fixed;inset:0;z-index:1900;display:flex;flex-direction:column;background:#e5e7eb}
+.syust{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:#0f172a;color:#fff}.syust b{flex:1;text-align:center;font-size:16px}
+.syic{flex:1;min-height:0;overflow:auto}
+@media screen{.syk{zoom:var(--sz,1)}}
+@media print{body.sayfali>*:not(#sayfa){display:none!important}html:has(body.sayfali),body.sayfali{height:auto;overflow:visible;background:#fff;display:block}#sayfa{position:static;display:block;background:#fff}.syust{display:none}.syic{overflow:visible}}

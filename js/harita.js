@@ -131,7 +131,7 @@ function fmtShort(v) { if (v === undefined) return ''; if (Math.abs(v) >= 1e6) r
 /* ================= GÖRÜNÜM (viewBox) ================= */
 function setVB(v) { VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); rescaleLabels(); }
 // sunumda bilgi kartının kapladığı genişlik (px): harita kalan alana sığdırılır
-function sagBosluk() { if (typeof SN === 'undefined' || !SN.acik || !SN.panel || darMi()) return 0; const k = $('#snPanel'); return k ? Math.min(svg.clientWidth * .6, k.offsetWidth + 22) : 0; }
+function sagBosluk() { if (typeof SN === 'undefined' || !SN.acik || !SN.panel || darMi()) return 0; const k = $('#snPanel'); return k ? Math.min(svg.clientWidth * .6, k.offsetWidth * (window.MOBIL_Z || 1) + 22) : 0; }
 function fitBox(b, pad = .08) {
   let [x0, y0, x1, y1] = b; let w = x1 - x0, h = y1 - y0;
   x0 -= w * pad; y0 -= h * pad; w *= 1 + 2 * pad; h *= 1 + 2 * pad;
@@ -269,7 +269,7 @@ svg.addEventListener('mousemove', e => {
   if (h && t.classList.contains('il') && krAktif()) h += `<br>${esc(S.layer2.ad)}: <b>${esc(krDeger(S.layer2, +t.dataset.p))}</b>`;
   if (!h) { hideTip(); return; }
   tip.innerHTML = h; tip.style.display = 'block';
-  const W = innerWidth; tip.style.left = Math.min(W - 270, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  const z = window.MOBIL_Z || 1; tip.style.left = Math.min(innerWidth / z - 270, (e.clientX + 14) / z) + 'px'; tip.style.top = (e.clientY + 14) / z + 'px';
 });
 function fmtVal(v, L) { return (+v).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + (L.birim ? ' ' + L.birim : ''); }
 function highlightSel(p) { for (const k in ilPaths) ilPaths[k].classList.toggle('sel', +k === p); if (KR.acik) for (const k in KR.p) KR.p[k].classList.toggle('sel', +k === p); }

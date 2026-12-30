@@ -19,8 +19,9 @@ const plk = p => String(p).padStart(2, '0');
 const tile = (lbl, val, small = '') => `<div class="tile"><span>${lbl}</span><b title="${String(val).replace(/<[^>]+>/g, '')}">${val}</b>${small ? `<small>${small}</small>` : ''}</div>`;
 const liRow = (no, nm, sub, vl, on, bar) => `<button class="li" onclick="${on}"><span class="no">${no}</span><span class="nm">${nm}${sub ? `<small>${sub}</small>` : ''}${bar !== undefined ? `<div class="bar-in"><i style="width:${Math.max(2, bar)}%"></i></div>` : ''}</span><span class="vl">${vl}</span></button>`;
 
-const GENIS = matchMedia('(min-width:1360px)');
-GENIS.addEventListener('change', () => render());
+// üç sütunlu geniş düzen; eşik ekran ölçeğine göre hesaplanır (js/yatay.js)
+const GENIS = { get matches() { return innerWidth / (window.MOBIL_Z || 1) >= 1360; } }; let genisti = GENIS.matches;
+addEventListener('resize', () => { if (GENIS.matches !== genisti) { genisti = GENIS.matches; render(); } });
 function ikiSutun() { return (S.mode === 'fiziki' || (S.mode === 'kesfet' && S.konuAc)) && S.view === 'tr' && !S.game && GENIS.matches; }
 function kpanelCiz() {
   const k = $('#kpanel'), eski = k.querySelector('.kpb'), sc = eski ? eski.scrollTop : 0;

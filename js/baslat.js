@@ -85,7 +85,7 @@ function baglantiKopyala() {
 let VB_YAZ = null;
 addEventListener('beforeprint', () => { VB_YAZ = [...VB]; setVB(S.view === 'tr' ? homeBox() : S.view === 'il' ? fitBox(IL[S.il].bb) : VB); });
 addEventListener('afterprint', () => { if (VB_YAZ) setVB(VB_YAZ); VB_YAZ = null; });
-function render() { document.body.dataset.v = S.view; paint(); crumb(); panel(); if (S.layerSel && S.layer && S.view === 'tr') highlightSel(S.layerSel); note(); }
+function render() { document.body.dataset.v = S.view; const om = S.mode === 'ogretmen'; if (document.body.classList.contains('ogrm') !== om) { document.body.classList.toggle('ogrm', om); setTimeout(() => { if (S.view === 'tr') setVB(homeBox()); }, 0); } paint(); crumb(); panel(); if (S.layerSel && S.layer && S.view === 'tr') highlightSel(S.layerSel); note(); }
 function note() {
   const n = $('#note');
   n.textContent = krAktif() ? 'İki harita birlikte hareket eder. Bir ile tıklayınca iki değeri de görünür, tekrar tıklayınca il sayfası açılır.' : YB ? 'Sol alttaki parçayı sürükleyip haritadaki yerine bırakın.' : S.game ? 'Soruyu okuyun ve haritada doğru ile dokunun. Yakınlaştırmak için + düğmesini kullanabilirsiniz.'

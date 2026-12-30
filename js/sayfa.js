@@ -1,0 +1,25 @@
+/* ================= YAZDIRILACAK SAYFALAR (çalışma kâğıdı, karekod sayfası, kılavuz) =================
+   Sayfa sitenin içinde açılır; açılır pencere kullanılmaz, bu yüzden tarayıcı engeline takılmaz. */
+function sayfaAc(html, ad) {
+  if (window.AtlasAndroid) { const w = window.open('', '_blank'); w.document.open(); w.document.write(html); w.document.close(); return; } // uygulamanın kendi sayfa ekranı
+  sayfaKapat();
+  const D = new DOMParser().parseFromString(html, 'text/html'); D.querySelectorAll('script,.bar').forEach(e => e.remove());
+  let css = [...D.querySelectorAll('style')].map(s => s.textContent).join('\n'); const kagit = (css.match(/@page\s*\{[^}]*\}/) || ['@page{size:A4;margin:12mm}'])[0];
+  css = css.replace(/@page\s*\{[^}]*\}/g, '').replace(/(^|[\s,{}])body(?=\s*\{)/g, '$1.govde');
+  const k = document.createElement('div'); k.id = 'sayfa'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', ad);
+  k.innerHTML = `<style>${kagit}</style><div class="syust"><button class="btn alt" id="syK" onclick="sayfaKapat()">‹ Atlasa dön</button><b>${esc(ad)}</b><button class="btn red" onclick="sayfaYazdir()">🖨️ Yazdır / PDF</button></div><div class="syic"><div class="syk"></div></div>`;
+  document.body.appendChild(k); document.body.classList.add('sayfali');
+  const g = k.querySelector('.syk').attachShadow({ mode: 'open' });
+  g.innerHTML = `<style>${css}\n@media screen{.govde{min-height:100%;padding:1px 0 20px}}</style><div class="govde">${D.body.innerHTML}</div>`;
+  sayfaAc.ad = D.title || ad; sayfaBoy(); k.querySelector('#syK').focus();
+}
+// dar ekranda A4 sayfa ekrana sığacak kadar küçülür; yazdırmayı etkilemez
+function sayfaBoy() { const k = $('#sayfa .syk'); if (k) k.style.setProperty('--sz', Math.min(1, (k.parentNode.clientWidth - 8) / 822)); }
+function sayfaKapat() { const k = $('#sayfa'); if (k) k.remove(); document.body.classList.remove('sayfali'); }
+async function sayfaYazdir() {
+  const k = $('#sayfa .syk'); if (!k) return; const R = [...k.shadowRoot.querySelectorAll('img')];
+  await Promise.race([Promise.all(R.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 6000))]);
+  const t = document.title; document.title = sayfaAc.ad; const don = () => { document.title = t; removeEventListener('afterprint', don); }; addEventListener('afterprint', don); window.print();
+}
+addEventListener('resize', sayfaBoy);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sayfa')) { e.stopImmediatePropagation(); sayfaKapat(); } }, true);

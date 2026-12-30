@@ -18,9 +18,17 @@ function panelOgretmen() {
   else if (b === 'canli') body = canliPanel();
   else if (b === 'karekod') body = karekodPanel();
   else body = ayarPanel();
-  shell({ over: 'Öğretmen', title: 'Öğretmen araçları', sub: 'Derste ve sınıf dışında kullanabileceğiniz hazır araçlar.', body: seg + body });
+  shell({ over: 'Öğretmen', title: 'Öğretmen araçları', sub: 'Derste ve sınıf dışında kullanabileceğiniz hazır araçlar.', body: `<div class="sgd">${seg + body}</div>` });
   if (b === 'canli' && CN.rol === 'ogretmen') cnOgretmenCiz();
+  ogrSigdir();
 }
+// bilgisayarda ve tahtada öğretmen araçları kaydırmadan tek ekrana sığar: taşan içerik en çok dörtte bir küçülür
+function ogrSigdir() {
+  const k = S.mode === 'ogretmen' && panelEl.querySelector('.pb'); if (!k) return; const ic = k.firstElementChild && k.querySelector(':scope>.sgd');
+  if (ic) ic.style.zoom = ''; if (!ic || document.documentElement.classList.contains('telefon') || darMi()) return;
+  for (let z = 1; z > .75 && k.scrollHeight > k.clientHeight + 1; z -= .03) ic.style.zoom = z.toFixed(2);
+}
+addEventListener('resize', () => { clearTimeout(ogrSigdir.t); ogrSigdir.t = setTimeout(ogrSigdir, 260); });
 /* ---------- bağlantılar ---------- */
 const HAZIR_LINK = () => [
   ['', 'Siyasi harita'], ['fiziki', 'Fiziki harita'], ['fiziki/dag', 'Dağlar'], ['fiziki/ova', 'Ovalar'], ['fiziki/gol', 'Göller'], ['fiziki/iklim', 'İklim tipleri'], ['fiziki/bitki', 'Bitki örtüsü'],
@@ -40,12 +48,12 @@ function karekodPanel() {
   const yerel = /^file:/.test(siteAdresi());
   const cur = gecerliGorunum();
   return `${yerel ? `<div class="uyari">⚠️ Atlas şu an internetten değil, bu cihazdaki dosyalardan açık. Karekodların telefonda açılması için site internete yüklenmeli ve <code>js/ayar.js</code> dosyasındaki <b>siteAdresi</b> doldurulmalı.</div>` : ''}<p class="sub" style="margin:0 0 10px">Haritada açtığınız sayfayı öğrencinin telefonunda açar. Karekodu tahtaya yansıtın, çalışma kâğıdına ya da panoya koyun; öğrenci kamerasıyla okutunca aynı harita karşısına gelir.</p>
-    <h3>Son açtığınız görünüm</h3><div class="kkt">${qrSVG(tamAdres(cur), 120)}<div><code class="kka">${esc(tamAdres(cur))}</code><div class="row" style="margin-top:8px"><button class="btn alt" onclick="kkIndir()">⬇️ PNG indir</button><button class="btn alt" onclick="kopyala(tamAdres(gecerliGorunum()))">🔗 Bağlantıyı kopyala</button></div><p class="muted" style="margin:6px 0 0">Haritada istediğiniz konuyu açıp bu sekmeye dönün; karekod o görünümü açar.</p></div></div>
+    <div class="ogr2"><div><h3>Son açtığınız görünüm</h3><div class="kkt">${qrSVG(tamAdres(cur), 120)}<div><code class="kka">${esc(tamAdres(cur))}</code><div class="row" style="margin-top:8px"><button class="btn alt" onclick="kkIndir()">⬇️ PNG indir</button><button class="btn alt" onclick="kopyala(tamAdres(gecerliGorunum()))">🔗 Bağlantıyı kopyala</button></div><p class="muted" style="margin:6px 0 0">Haritada istediğiniz konuyu açıp bu sekmeye dönün; karekod o görünümü açar.</p></div></div>
     ${AYAR.yedekAdres ? `<p class="muted" style="margin:0 0 10px">Açılmazsa yedek adres: <a href="${esc(AYAR.yedekAdres)}" target="_blank" rel="noopener">${esc(AYAR.yedekAdres.replace(/^https?:\/\/|\/$/g, ''))}</a></p>` : ''}
-    <h3>Karekod sayfası (A4)</h3><p class="muted" style="margin:0 0 6px">Kitaba ya da panoya basmak için birkaç görünüm seçin.</p>
+    </div><div><h3>Karekod sayfası (A4)</h3><p class="muted" style="margin:0 0 6px">Kitaba ya da panoya basmak için birkaç görünüm seçin.</p>
     <div class="kksec">${HAZIR_LINK().map(([h, a]) => `<label><input type="checkbox" ${KK.sec.has(h) ? 'checked' : ''} onchange="this.checked?KK.sec.add('${h}'):KK.sec.delete('${h}')"> ${esc(a)}</label>`).join('')}
     <label><input type="checkbox" ${KK.sec.has('@son') ? 'checked' : ''} onchange="this.checked?KK.sec.add('@son'):KK.sec.delete('@son')"> Son açtığım görünüm</label></div>
-    <button class="btn big" onclick="kkSayfa()">🔳 Karekod sayfasını oluştur</button>`;
+    <button class="btn big yapis" onclick="kkSayfa()">🔳 Karekod sayfasını oluştur</button></div></div>`;
 }
 function kkIndir() {
   const s = qrSVG(tamAdres(gecerliGorunum()), 600), img = new Image();
@@ -55,11 +63,9 @@ function kkIndir() {
 function kkSayfa() {
   const ad = new Map(HAZIR_LINK()); const L = [...KK.sec].map(h => h === '@son' ? [gecerliGorunum(), 'Son açtığım görünüm'] : [h, ad.get(h)]).filter(x => x[1] !== undefined);
   if (!L.length) { toast('En az bir görünüm seçin.'); return; }
-  const w = window.open('', '_blank'); if (!w) { toast('Açılır pencere engellendi.'); return; }
-  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Türkiye Atlası karekodları</title><style>@page{size:A4;margin:12mm}body{font-family:Segoe UI,Arial,sans-serif;margin:0}.bar{background:#0f172a;color:#fff;padding:10px 16px}.bar button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:8px 14px}
+  sayfaAc(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Türkiye Atlası karekodları</title><style>@page{size:A4;margin:12mm}body{font-family:Segoe UI,Arial,sans-serif;margin:0}.bar{background:#0f172a;color:#fff;padding:10px 16px}.bar button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:8px 14px}
   .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;padding:10mm}.k{border:1.5px dashed #999;border-radius:10px;padding:5mm;text-align:center;break-inside:avoid}.k svg{width:42mm;height:42mm}.k b{display:block;font-size:15px;margin-top:2mm}.k small{display:block;font-size:9px;color:#666;word-break:break-all;margin-top:1mm}.k i{font-style:normal;font-size:11px;color:#b91c1c}@media print{.bar{display:none}.g{padding:0}}</style></head><body>
-  <div class="bar"><button onclick="print()">🖨️ Yazdır</button> Türkiye Atlası · telefon kamerasıyla okutun</div><div class="g">${L.map(([h, a]) => `<div class="k">${qrSVG(tamAdres(h), 160)}<b>🗺️ ${esc(a)}</b><i>Türkiye Atlası</i><small>${esc(tamAdres(h))}</small></div>`).join('')}</div>${AYAR.yedekAdres ? `<p style="text-align:center;font-size:11px;color:#555">Karekod açılmazsa: ${esc(AYAR.yedekAdres.replace(/^https?:\/\/|\/$/g, ''))}</p>` : ''}</body></html>`);
-  w.document.close();
+  <div class="bar"><button onclick="print()">🖨️ Yazdır</button> Türkiye Atlası · telefon kamerasıyla okutun</div><div class="g">${L.map(([h, a]) => `<div class="k">${qrSVG(tamAdres(h), 160)}<b>🗺️ ${esc(a)}</b><i>Türkiye Atlası</i><small>${esc(tamAdres(h))}</small></div>`).join('')}</div>${AYAR.yedekAdres ? `<p style="text-align:center;font-size:11px;color:#555">Karekod açılmazsa: ${esc(AYAR.yedekAdres.replace(/^https?:\/\/|\/$/g, ''))}</p>` : ''}</body></html>`, 'Karekod sayfası');
 }
 function kopyala(t) { const ok = () => toast('Kopyalandı.'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => prompt('Kopyalayın:', t)); else prompt('Kopyalayın:', t); }
 /* ---------- ayarlar ve tahta testi ---------- */
@@ -74,14 +80,14 @@ function tahtaBilgi() {
     <tr><td>Türkçe ses</td><td>${SES.var ? (sesYok() ? 'Bulunamadı' : 'Var') : 'Desteklenmiyor'}</td></tr><tr><td>Öneri</td><td>${yavas || eski ? '<b>Hafif modu açın.</b>' : 'Normal mod uygun.'}</td></tr></table>`;
 }
 function ayarPanel() {
-  return `<p class="sub" style="margin:0 0 12px">Bu ayarlar yalnızca bu cihazdaki tarayıcıyı etkiler; başka öğretmenlerin ekranını değiştirmez.</p><h3 style="margin-top:0">Görünüm</h3>
+  return `<p class="sub" style="margin:0 0 12px">Bu ayarlar yalnızca bu cihazdaki tarayıcıyı etkiler; başka öğretmenlerin ekranını değiştirmez.</p><div class="ogr2"><div><h3 style="margin-top:0">Görünüm</h3>
     <label class="kmac"><input type="checkbox" ${HAFIF ? 'checked' : ''} onchange="hafifDegis()"> 🐢 Hafif mod (akıllı tahta ve eski bilgisayarlar için: animasyonlar kapanır, köy verisi önceden yüklenmez)</label>
     <label class="kmac"><input type="checkbox" ${SES.oku ? 'checked' : ''} onchange="okumaDegis()"> 🗣️ Oyun sorularını ve ders adımlarını sesli oku</label>
     <label class="kmac"><input type="checkbox" ${SFX.on ? 'checked' : ''} onchange="sesAyarDegis()"> 🔊 Ses efektleri (dokunma, doğa ve oyun sesleri)</label>
     <label class="sesduz"><span>Ses düzeyi</span><input type="range" min="0" max="100" step="5" value="${Math.round(SFX.duzey * 100)}" ${SFX.on ? '' : 'disabled'} aria-label="Ses düzeyi" oninput="sesDuzey(this.value)" onchange="sesDuzey(this.value,true)"></label>
     <h3>Dil / Language</h3><div class="opt">${['tr', 'en'].map(k => `<button class="${DIL.kod === k ? 'on' : ''}" onclick="dilSec('${k}')">${k === 'tr' ? '🇹🇷 Türkçe' : '🇬🇧 English'}</button>`).join('')}</div>
-    <h3>Tahta testi</h3><p class="muted" style="margin:0 0 6px">Bu bilgisayarın / tahtanın özellikleri:</p>${tahtaBilgi()}
-    <div class="row" style="margin-top:10px"><button class="btn alt" onclick="seslendir('Merhaba, ses denemesi.')">🔊 Ses dene</button><button class="btn alt" onclick="sunumAc()">📽️ Sunum modunu dene</button></div>
     <h3>Skorlar</h3><p class="muted" style="margin:0">Skor tablosu ve takım adları yalnızca bu tarayıcıda saklanır.</p>
-    <div class="row" style="margin-top:8px"><button class="btn alt" onclick="skorSifirla()">🏆 Skor tablosunu sıfırla</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn alt" onclick="skorSifirla()">🏆 Skor tablosunu sıfırla</button></div></div>
+    <div><h3 style="margin-top:0">Tahta testi</h3><p class="muted" style="margin:0 0 6px">Bu bilgisayarın / tahtanın özellikleri:</p>${tahtaBilgi()}
+    <div class="row" style="margin-top:10px"><button class="btn alt" onclick="seslendir('Merhaba, ses denemesi.')">🔊 Ses dene</button><button class="btn alt" onclick="sunumAc()">📽️ Sunum modunu dene</button></div></div></div>`;
 }

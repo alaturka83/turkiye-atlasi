@@ -23,4 +23,5 @@ const HAFIF = (() => { try { if (/[?&]hafif=1/.test(location.search)) return tru
 if (HAFIF) document.documentElement.classList.add('hafif');
 // dar ekran düzeni (harita üstte, panel altta); css/atlas.css ile aynı koşul
 const darMi = () => matchMedia('(max-width:860px) and (orientation:portrait),(max-width:860px) and (pointer:fine),(max-width:560px)').matches;
+if (window.olcekKur) olcekKur(); // stiller yüklendi: ekran ölçeği uygulanır (js/yatay.js)
 function siteAdresi() { const a = (AYAR.siteAdresi || '').trim(); if (a) return a.replace(/[?#].*$/, '').replace(/([^/])$/, '$1' + (/\.html?$/.test(a) ? '' : '/')); return location.href.replace(/[?#].*$/, ''); }

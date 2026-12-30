@@ -242,11 +242,17 @@ function klvTurCiz() {
   const k = $('#ktKart'); k.classList.remove('gir'); void k.offsetWidth; k.classList.add('gir');
   klvTurYer();
 }
+// eski Chrome, küçültülmüş (zoom) kapların içindeki öğenin yerini kabın kendi ölçüsüyle verir; ekrandaki gerçek yere çevrilir
+function gercekKutu(e) {
+  const r = e.getBoundingClientRect(); if (gercekKutu.yeni === undefined) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:100px;height:10px;zoom:.5'; document.body.appendChild(d); gercekKutu.yeni = d.getBoundingClientRect().width < 75; d.remove(); }
+  if (gercekKutu.yeni) return r; let z = 1; for (let u = e; u && u !== document.documentElement; u = u.parentElement) z *= +getComputedStyle(u).zoom || 1;
+  return { left: r.left * z, top: r.top * z, right: r.right * z, bottom: r.bottom * z };
+}
 function klvTurYer() {
   if (!TUR.b || !$('#klvTur')) return;
   const E = klvOge(TUR.A[TUR.i]); if (!E.length) return;
   let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
-  E.forEach(e => { const r = e.getBoundingClientRect(); x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); });
+  E.forEach(e => { const r = gercekKutu(e); x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); });
   const p = 6, vw = innerWidth, vh = innerHeight;
   x1 = Math.max(4, x1 - p); y1 = Math.max(4, y1 - p); x2 = Math.min(vw - 4, x2 + p); y2 = Math.min(vh - 4, y2 + p);
   const I = $('#ktIsik'); I.style.cssText = `left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px`;
@@ -273,7 +279,6 @@ function klvTurKapat(bitti) {
 
 /* ---------- yazdırılabilir kılavuz ---------- */
 function klvYazdir() {
-  const w = open('', '_blank'); if (!w) { toast('Açılır pencere engellendi; tarayıcıda bu siteye izin verin.'); return; }
   const taban = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
   const V = klvVeri();
   const bol = V.map((b, i) => {
@@ -283,7 +288,7 @@ function klvYazdir() {
       <div class="res"><img src="${taban + b.resim}">${b.adim.map((a, j) => a.kutu ? `<i style="left:${a.kutu[0]}%;top:${a.kutu[1]}%;width:${a.kutu[2]}%;height:${a.kutu[3]}%"></i><span style="left:${a.kutu[0]}%;top:${a.kutu[1]}%">${j + 1}</span>` : '').join('')}</div>
       <ol>${b.adim.map(a => `<li><b>${esc(a.b)}:</b> ${esc(a.t)}</li>`).join('')}</ol>${b.ipucu ? `<p class="ip">💡 ${esc(b.ipucu)}</p>` : ''}</section>`;
   }).join('');
-  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Türkiye Atlası — Kullanım Kılavuzu</title><style>
+  sayfaAc(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Türkiye Atlası — Kullanım Kılavuzu</title><style>
     @page{size:A4;margin:14mm}body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;font-size:11pt;line-height:1.45;margin:0 auto;max-width:180mm}
     .kap{text-align:center;padding:40mm 0 20mm;page-break-after:always}.kap .d{width:22mm;height:22mm;border-radius:6mm;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:800;font-size:24pt;display:grid;place-items:center;margin:0 auto 8mm}
     .kap h1{font-size:30pt;margin:0}.kap p{color:#5b6779;font-size:13pt}.ic li{margin:2mm 0}
@@ -295,8 +300,7 @@ function klvYazdir() {
     kbd{border:1px solid #94a3b8;border-bottom-width:3px;border-radius:5px;padding:1px 6px;font-family:inherit;background:#f8fafc}table td{padding:2mm;vertical-align:top;border-bottom:1px solid #e2e8f0}h4{margin:5mm 0 1mm}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>
     <div class="kap"><div class="d">TR</div><h1>Türkiye Atlası</h1><p>Kullanım Kılavuzu</p><ol class="ic" style="text-align:left;display:inline-block;margin-top:14mm">${V.map(b => `<li>${b.ik} ${esc(b.ad)}</li>`).join('')}</ol></div>${bol}
-    <script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
-  w.document.close();
+    <script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`, 'Kullanım kılavuzu');
 }
 
 /* ---------- ilk ziyaret karşılama kartı ---------- */
