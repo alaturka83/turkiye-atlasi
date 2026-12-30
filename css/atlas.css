@@ -1138,3 +1138,4 @@ html.telefon .qsil{height:84px}html.telefon .qip div{font-size:13.5px;padding:3p
 /* Android uygulaması: yeni sürüm bildirimi */
 #guncelBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2900;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 34px rgba(15,23,42,.24);font-weight:700;white-space:nowrap}
 @media print{#guncelBar{display:none!important}}
+html.telefon .himza img{height:40px}

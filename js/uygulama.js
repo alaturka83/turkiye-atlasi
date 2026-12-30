@@ -4,10 +4,17 @@
 (function () {
   const K = window.AtlasAndroid; if (!K) return;
   const kok = document.documentElement; kok.classList.add('apk', 'mobil');
-  // telefon: ekran alçaksa sayfa biraz daha geniş çizilir; harita ve panel yan yana sığar
-  const W = Math.max(screen.width, screen.height), H = Math.min(screen.width, screen.height);
-  const g = H < 560 ? Math.max(900, Math.round(W * 430 / H)) : W < 900 ? 900 : 0;
-  document.querySelector('meta[name=viewport]').setAttribute('content', (g ? 'width=' + g : 'width=device-width,initial-scale=1') + ',user-scalable=no');
+  // telefon: ekran alçaksa sayfa biraz daha geniş çizilir; harita ve panel yan yana sığar.
+  // Ölçek, görünümün gerçek genişliğine göre açıkça yazılır: gezinme çubuğu gizlenip ekran genişleyince sağda boşluk kalmaz.
+  const gorunum = () => {
+    let W = Math.max(screen.width, screen.height), H = Math.min(screen.width, screen.height), kesin = false;
+    try { const o = K.boyut && K.boyut().split(','); if (o && +o[0] > 200 && +o[1] > 150 && +o[0] > +o[1]) { W = +o[0]; H = +o[1]; kesin = true; } } catch (e) { }
+    if (kesin) gorunum.tam = Math.max(gorunum.tam || 0, H); // klavye açılınca yükseklik azalır; ölçek değişmesin
+    const h = kesin ? gorunum.tam : H, g = h < 560 ? Math.max(900, Math.round(W * 430 / h)) : W < 900 ? 900 : 0, o = kesin ? (g ? W / g : 1).toFixed(5) : 0;
+    const m = document.querySelector('meta[name=viewport]'), y = (g ? 'width=' + g : 'width=device-width') + (o ? `,initial-scale=${o},minimum-scale=${o},maximum-scale=${o}` : g ? '' : ',initial-scale=1') + ',user-scalable=no';
+    if (m.getAttribute('content') !== y) m.setAttribute('content', y);
+  };
+  gorunum(); window.atlasBoyut = gorunum;
   const tanim = (o, ad, deger) => { try { Object.defineProperty(o, ad, { value: deger, configurable: true, writable: true }); } catch (e) { } };
   // sesli okuma: Android'in metin okuma motoru
   const SS = { onvoiceschanged: null, speaking: false, pending: false, paused: false,

@@ -2,7 +2,9 @@
    Resimli ve animasyonlu kılavuz (❓ Kılavuz düğmesi, F1), uygulama içinde spot ışıklı tanıtım turu ve ilk ziyarette karşılama kartı.
    İçerik: data/kilavuz.js (araclar/kilavuz_icerik.json + araclar/kilavuz_resim.py ile üretilir). */
 const KLV = { bolum: null, adim: 0, oyna: true, yakin: true, zaman: null, slayt: null, ara: '' };
-const KLV_SURE = 4600;
+const klvSure = a => Math.max(4500, Math.min(12000, 2000 + (a.b + a.t).length * 55)); // uzun metin ekranda daha uzun kalır
+// bölümün ekranları: kısa tanıtım, numaralı adımlar, varsa ipucu
+const klvAdimlar = b => [{ n: 'i', b: b.ozet ? 'Bu bölümde' : b.ad, t: b.giris }, ...b.adim.map((a, j) => ({ ...a, n: j + 1 })), ...(b.ipucu ? [{ n: '💡', b: 'İpucu', t: b.ipucu }] : [])];
 const klvVeri = () => (window.KILAVUZ && KILAVUZ.bolumler) || [];
 const klvBul = k => klvVeri().find(b => b.k === k);
 const klvAzHareket = () => document.documentElement.classList.contains('hafif') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -26,6 +28,10 @@ function kilavuzAc(k) {
     document.body.appendChild(o);
     o.addEventListener('mousedown', e => { if (e.target === o) kilavuzKapat(); });
     $('#klvAra').addEventListener('input', e => { KLV.ara = e.target.value; klvNavCiz(); });
+    let x0 = null, y0 = 0; const ana = $('#klvAna');
+    ana.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    ana.addEventListener('touchend', e => { if (x0 === null || !KLV.bolum || klvBul(KLV.bolum).ozel) return; const t = e.changedTouches[0], dx = t.clientX - x0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(t.clientY - y0)) klvIlerle(dx < 0 ? 1 : -1); }, { passive: true });
+    addEventListener('resize', klvSigdir);
   }
   document.body.classList.add('klvacik');
   requestAnimationFrame(() => o.classList.add('acik'));
@@ -33,7 +39,7 @@ function kilavuzAc(k) {
 }
 function kilavuzKapat() {
   const o = $('#kilavuz'); if (!o) return;
-  klvDur(); clearInterval(KLV.slayt); o.classList.remove('acik'); document.body.classList.remove('klvacik');
+  klvDur(); clearInterval(KLV.slayt); removeEventListener('resize', klvSigdir); o.classList.remove('acik'); document.body.classList.remove('klvacik');
   setTimeout(() => { if (!o.classList.contains('acik')) o.remove(); }, 260);
 }
 function klvGit(k) {
@@ -41,11 +47,29 @@ function klvGit(k) {
   KLV.bolum = k; KLV.adim = 0;
   const a = $('#klvAna'); a.scrollTop = 0;
   if (!k) a.innerHTML = klvAnaHTML(); else { const b = klvBul(k); a.innerHTML = b.ozel === 'klavye' ? klvKlavyeHTML(b) : b.ozel === 'sss' ? klvSssHTML(b) : klvBolumHTML(b); klvGorulduYaz(k); }
-  a.classList.remove('gir'); void a.offsetWidth; a.classList.add('gir');
+  a.innerHTML = `<div class="ktek ${k ? (klvBul(k).ozel || 'bolum') : 'giris'}" id="klvTek">${a.innerHTML}</div>`;
+  klvSigdir(); a.classList.remove('gir'); void a.offsetWidth; a.classList.add('gir');
   klvNavCiz();
   if (!k) klvSlaytBasla();
-  else if (!klvBul(k).ozel) { const img = a.querySelector('.kvp img'); const bas = () => { klvAdim(0, true); if (KLV.oyna) klvOyna(); }; if (img.complete) bas(); else img.onload = bas; }
-  if (darMi()) { const n = $('#klvNav .on'); if (n) n.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  else if (!klvBul(k).ozel) { const img = a.querySelector('.kvp img'); const bas = () => klvAdim(0, true); if (img.complete) bas(); else img.onload = bas; }
+  { const n = $('#klvNav .on'), N = $('#klvNav'); if (n && N) { if (n.offsetTop < N.scrollTop + N.offsetTop || n.offsetTop + n.offsetHeight > N.scrollTop + N.offsetTop + N.clientHeight) N.scrollTop = n.offsetTop - N.offsetTop - N.clientHeight / 2; } }
+}
+// her ekran kaydırmadan sığar: sahne kalan alana göre boyutlanır, gerekirse yazılar biraz küçülür
+function klvSigdir() {
+  const o = $('#kilavuz'), pen = o && o.querySelector('.klvpen'), a = $('#klvAna'), t = $('#klvTek'); if (!t) return;
+  pen.classList.toggle('kucuk', pen.clientHeight < 560 || pen.clientWidth < 900); pen.classList.toggle('dik', pen.clientWidth < 620);
+  const kap = t.querySelector('.ksahnekap'), sah = $('#klvSahne'), met = t.querySelector('.kmet'), b = KLV.bolum && klvBul(KLV.bolum);
+  const st = getComputedStyle(a), W = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = a.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+  for (let z = 1; z >= .6; z -= .05) {
+    t.style.zoom = z; t.style.width = W / z + 'px'; t.style.height = H / z + 'px';
+    if (sah) sah.style.width = sah.style.height = '0px';
+    if (met) { // en uzun adımın metni de sığmalı
+      met.style.minHeight = ''; const onceki = met.innerHTML; let en = 0; klvAdimlar(b).forEach(x => { met.innerHTML = klvMetin(x); en = Math.max(en, met.scrollHeight); }); met.innerHTML = onceki; met.style.minHeight = en + 'px';
+    }
+    const tas = [t, ...t.querySelectorAll('.kyanm,.kcevap,.ksoru,.ktuslar')].some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
+    if (!tas) break;
+  }
+  if (sah) { const [bw, bh] = b.boy || KILAVUZ.boyut, c = 24, w = Math.min(kap.clientWidth, (kap.clientHeight - c) * bw / bh); sah.style.width = Math.floor(w) + 'px'; sah.style.height = Math.floor(w * bh / bw + c) + 'px'; }
 }
 function klvNavCiz() {
   const g = klvGorulen(), q = norm(KLV.ara || ''), V = klvVeri();
@@ -69,22 +93,17 @@ function klvSayilar() {
 }
 function klvAnaHTML() { return klvAnaIc() + imzaHTML(); }
 function klvAnaIc() {
-  const V = klvVeri(), res = ['basla', 'fiziki', 'konu', 'oyunda', 'sunum', 'kesit'].map(klvBul).filter(b => b && b.resim);
-  const sy = klvSayilar();
-  const gruplar = [...new Set(V.map(b => b.grup))];
+  const V = klvVeri(), res = ['basla', 'fiziki', 'konu', 'oyunda', 'sunum', 'kesit'].map(klvBul).filter(b => b && b.resim), g = klvGorulen();
   return `<div class="khero">
-    <div class="khmetin">
-      <div class="kover">Kullanım kılavuzu</div>
-      <h1>Türkiye Atlası'nı<br><em>adım adım</em> keşfedin</h1>
-      <p>Haritada gezinmeyi, siyasi ve fiziki haritayı, konuları, sınıf oyunlarını ve öğretmen araçlarını resimli, hareketli anlatımlarla öğrenin. Her bölümden <b>“Uygulamada göster”</b> ile doğrudan ekranın üzerinde tura çıkabilirsiniz.</p>
-      <div class="khbtn"><button class="klvbtn" onclick="klvTur('basla')">▶ 1 dakikalık tanıtım turu</button><button class="klvbtn ince" onclick="klvGit('basla')">📖 Kılavuzu okumaya başla</button></div>
-      <div class="ksayac">${sy.map((x, i) => `<div style="--g:${i * 120}ms"><b data-say="${x[0]}">${x[0].toLocaleString('tr-TR')}</b><span>${x[1]}</span></div>`).join('')}</div>
+    <div class="khmetin"><div class="kover">Kullanım kılavuzu</div>
+      <h1>Türkiye Atlası'nı <em>adım adım</em> keşfedin</h1>
+      <p>Bir konu seçin; her adım resmiyle tek ekranda anlatılır. <b>“Uygulamada göster”</b> aynı adımları doğrudan atlasın üzerinde gösterir.</p>
+      <div class="khbtn"><button class="klvbtn" onclick="klvTur('basla')">▶ 1 dakikalık tanıtım turu</button><button class="klvbtn ince" onclick="klvGit('basla')">📖 Baştan başla</button><button class="klvbtn ince kyz" onclick="klvYazdir()">🖨️ Yazdır</button></div>
+      <div class="ksayac">${klvSayilar().map((x, i) => `<div style="--g:${i * 120}ms"><b data-say="${x[0]}">${x[0].toLocaleString('tr-TR')}</b><span>${x[1]}</span></div>`).join('')}</div>
     </div>
-    <div class="khcihaz"><div class="kcer"><i></i><i></i><i></i><span>Türkiye Atlası</span></div><div class="kslayt">${res.map((b, i) => `<img src="${b.resim}" alt="${esc(b.ad)}" class="${i === 0 ? 'on' : ''}" data-ad="${esc(b.ad)}">`).join('')}<div class="kslad" id="klvSlAd">${res[0] ? esc(res[0].ad) : ''}</div></div>
-      <div class="kyuz y1">🗺️ Siyasi</div><div class="kyuz y2">⛰️ Fiziki</div><div class="kyuz y3">🎯 Oyun</div></div>
+    <div class="khcihaz"><div class="kcer"><i></i><i></i><i></i><span>Türkiye Atlası</span></div><div class="kslayt">${res.map((b, i) => `<img src="${b.resim}" alt="${esc(b.ad)}" class="${i === 0 ? 'on' : ''}" data-ad="${esc(b.ad)}">`).join('')}<div class="kslad" id="klvSlAd">${res[0] ? esc(res[0].ad) : ''}</div></div></div>
   </div>
-  ${gruplar.map(g => `<h3 class="kgbas">${esc(g)}</h3><div class="kkartlar">${V.filter(b => b.grup === g).map((b, i) => `<button class="kkart" style="--g:${i * 60}ms" onclick="klvGit('${b.k}')"><span class="kki">${b.ik}</span><b>${esc(b.ad)}</b><small>${esc(b.ozet || '')}</small><span class="kkok">→</span></button>`).join('')}</div>`).join('')}
-  <div class="kalt">Kılavuzu istediğiniz an sağ üstteki <b>❓ Kılavuz</b> düğmesiyle ya da <kbd>F1</kbd> tuşuyla açabilirsiniz.</div>`;
+  <div class="kkartlar">${V.map((b, i) => `<button class="kkart" style="--g:${i * 25}ms" onclick="klvGit('${b.k}')" title="${esc(b.ozet || '')}"><span class="kki">${b.ik}</span><b>${esc(b.ad)}</b>${g.has(b.k) ? '<i title="Okundu">✓</i>' : ''}</button>`).join('')}</div>`;
 }
 function klvSlaytBasla() {
   // sayaç animasyonu
@@ -96,61 +115,63 @@ function klvSlaytBasla() {
 }
 
 /* ---------- bölüm sayfası: animasyonlu sahne ---------- */
+function klvBas(b, dugme) {
+  const V = klvVeri(), i = V.indexOf(b);
+  return `<div class="kvbas"><button class="kev" onclick="klvGit(null)" title="Kılavuz girişi" aria-label="Kılavuz girişi">🏠</button><span class="kbik">${b.ik}</span><div class="kbad"><div class="kover">Bölüm ${i + 1} / ${V.length} · ${esc(b.grup)}</div><h2>${esc(b.ad)}</h2></div>${dugme || ''}</div>`;
+}
+function klvMetin(a) { return `<div class="kmbas"><span class="kano">${a.n}</span><b>${esc(a.b)}</b></div><p>${esc(a.t)}</p>`; }
 function klvBolumHTML(b) {
-  const V = klvVeri().filter(x => !x.ozel), i = klvVeri().indexOf(b), N = klvVeri().length;
-  const onceki = klvVeri()[i - 1], sonraki = klvVeri()[i + 1];
-  const [bw, bh] = b.boy || KILAVUZ.boyut;
-  return `<div class="kbolbas"><div class="kover">Bölüm ${i + 1} / ${N} · ${esc(b.grup)}</div><h2><span>${b.ik}</span>${esc(b.ad)}</h2><p>${esc(b.giris)}</p>
-      <div class="kbbtn"><button class="klvbtn" onclick="klvTur('${b.k}')" title="Kılavuzu kapatıp bu adımları ekranın üzerinde gösterir">✨ Uygulamada göster</button>
-      <button class="klvbtn ince ${KLV.yakin ? 'on' : ''}" id="klvYakin" onclick="klvYakinDegis()" title="Anlatılan yeri büyüt">🔍 Yakın plan</button></div></div>
-    <div class="ksahne" id="klvSahne">
+  const A = klvAdimlar(b), i = klvVeri().indexOf(b), V = klvVeri();
+  return `${klvBas(b, `<div class="kbbtn"><button class="klvbtn" onclick="klvTur('${b.k}')" title="Kılavuzu kapatıp bu adımları atlasın üzerinde gösterir">✨ Uygulamada göster</button><button class="klvbtn ince ${KLV.yakin ? 'on' : ''}" id="klvYakin" onclick="klvYakinDegis()" title="Anlatılan yeri büyüt">🔍 Yakın plan</button></div>`)}
+    <div class="kgovde"><div class="ksahnekap"><div class="ksahne" id="klvSahne">
       <div class="kcer"><i></i><i></i><i></i><span>Türkiye Atlası${b.h ? ' · #' + esc(b.h) : ''}</span></div>
-      <div class="kvp" style="aspect-ratio:${bw}/${bh};max-width:calc(64vh * ${(bw / bh).toFixed(4)})">
+      <div class="kvp">
         <div class="kzoom" id="klvZoom"><img src="${b.resim}" alt="${esc(b.ad)} ekran görüntüsü" draggable="false"><div class="kvurgu" id="klvVurgu"></div></div>
-        <div class="kisaret">${b.adim.map((a, j) => a.kutu ? `<button class="kis" data-j="${j}" onclick="klvAdim(${j})" aria-label="${j + 1}. adım: ${esc(a.b)}">${j + 1}</button>` : '').join('')}</div>
+        <div class="kisaret">${A.map((a, j) => a.kutu ? `<button class="kis" data-j="${j}" onclick="klvAdim(${j})" aria-label="${a.n}. adım: ${esc(a.b)}">${a.n}</button>` : '').join('')}</div>
         <div class="kimlec" id="klvImlec"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 2.5l15 11.2-6.6 1.1 3.9 7.3-3.2 1.6-3.8-7.4-5.3 4.4z" fill="#fff" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="kdalga"></span></div>
-      </div>
-      <div class="kaltyazi" id="klvAlt"></div>
-    </div>
-    <ol class="kadimlar">${b.adim.map((a, j) => `<li data-j="${j}" onclick="klvAdim(${j})"><span class="kno">${j + 1}</span><div><b>${esc(a.b)}</b><p>${esc(a.t)}</p></div><i class="kilerle"></i></li>`).join('')}</ol>
-    ${b.ipucu ? `<div class="kipucu"><span>💡</span><p>${esc(b.ipucu)}</p></div>` : ''}
-    ${klvAltGezinti(onceki, sonraki)}`;
+      </div></div></div>
+      <div class="kyanm"><div class="kmkart"><div class="kmet" id="klvMetin" aria-live="polite">${klvMetin(A[0])}</div><i class="kaserit" id="klvSerit"></i></div>
+        <div class="kakont"><button onclick="klvIlerle(-1)" aria-label="Önceki adım">‹</button><button id="klvOy" onclick="klvOynaDegis()"></button><button class="ile" id="klvIle" onclick="klvIlerle(1)">İleri ›</button></div>
+        <ol class="kadimlar">${A.map((a, j) => `<li data-j="${j}" onclick="klvAdim(${j})" title="${esc(a.b)}"><span class="kno">${a.n}</span><b>${esc(a.b)}</b></li>`).join('')}</ol></div></div>
+    ${klvAltGezinti(V[i - 1], V[i + 1])}`;
 }
 function klvAltGezinti(o, s) {
-  return `<div class="kgez">${o ? `<button onclick="klvGit('${o.k}')"><small>← Önceki</small><b>${o.ik} ${esc(o.ad)}</b></button>` : '<span></span>'}${s ? `<button class="sag" onclick="klvGit('${s.k}')"><small>Sonraki →</small><b>${s.ik} ${esc(s.ad)}</b></button>` : `<button class="sag" onclick="klvGit(null)"><small>Bitti 🎉</small><b>🏠 Kılavuz girişine dön</b></button>`}</div>`;
+  return `<div class="kgez">${o ? `<button onclick="klvGit('${o.k}')">← ${o.ik} <b>${esc(o.ad)}</b></button>` : '<span></span>'}${imzaHTML()}${s ? `<button class="sag" onclick="klvGit('${s.k}')"><b>${esc(s.ad)}</b> ${s.ik} →</button>` : `<button class="sag" onclick="klvGit(null)"><b>Kılavuz girişi</b> 🏠</button>`}</div>`;
+}
+function klvIlerle(d) {
+  const b = klvBul(KLV.bolum); if (!b || b.ozel) return; const V = klvVeri(), i = V.indexOf(b), n = klvAdimlar(b).length, j = KLV.adim + d;
+  if (j >= n) klvGit(V[i + 1] ? V[i + 1].k : null); else if (j < 0) { if (i) klvGit(V[i - 1].k); } else klvAdim(j);
 }
 function klvAdim(j, ilk) {
   const b = klvBul(KLV.bolum); if (!b || b.ozel) return;
-  const n = b.adim.length; j = (j + n) % n; KLV.adim = j;
-  const a = b.adim[j], k = a.kutu, Z = $('#klvZoom'), Vu = $('#klvVurgu'), Im = $('#klvImlec'), Al = $('#klvAlt');
+  const A = klvAdimlar(b), n = A.length; j = Math.max(0, Math.min(n - 1, j)); KLV.adim = j;
+  const a = A[j], k = a.kutu, Z = $('#klvZoom'), Vu = $('#klvVurgu'), Im = $('#klvImlec'), M = $('#klvMetin'), sure = klvSure(a), son = j === n - 1;
   if (!Z) return;
   // yakın plan: anlatılan alanı sahnenin ortasına getir
   let s = 1, tx = 0, ty = 0;
   if (k) {
     const w = k[2] / 100, h = k[3] / 100, cx = (k[0] + k[2] / 2) / 100, cy = (k[1] + k[3] / 2) / 100;
-    if (KLV.yakin) s = Math.max(1, Math.min(2.1, .55 / Math.max(w, h * 1.1)));
+    if (KLV.yakin) s = Math.max(1, Math.min(2.2, .62 / Math.max(w, h)));
     tx = Math.min(0, Math.max(1 - s, .5 - cx * s)); ty = Math.min(0, Math.max(1 - s, .5 - cy * s));
     Vu.style.cssText = `left:${k[0]}%;top:${k[1]}%;width:${k[2]}%;height:${k[3]}%;opacity:1;--s:${s}`;
-    const ex = (tx + cx * s) * 100, ey = (ty + cy * s) * 100;
-    Im.style.left = Math.min(96, ex) + '%'; Im.style.top = Math.min(94, ey) + '%'; Im.style.opacity = 1;
-    Al.classList.toggle('ust', ey > 58);
-  } else { Vu.style.opacity = 0; Im.style.opacity = 0; Al.classList.remove('ust'); }
+    Im.style.left = Math.min(96, (tx + cx * s) * 100) + '%'; Im.style.top = Math.min(94, (ty + cy * s) * 100) + '%'; Im.style.opacity = 1;
+  } else { Vu.style.opacity = 0; Im.style.opacity = 0; }
   Z.style.transform = `translate(${tx * 100}%,${ty * 100}%) scale(${s})`;
   document.querySelectorAll('#klvSahne .kis').forEach(e => {
-    const q = b.adim[+e.dataset.j].kutu; e.classList.toggle('on', +e.dataset.j === j);
-    e.style.left = (tx + (q[0] / 100) * s) * 100 + '%'; e.style.top = (ty + (q[1] / 100) * s) * 100 + '%';
+    const q = A[+e.dataset.j].kutu; e.classList.toggle('on', +e.dataset.j === j);
+    e.style.left = Math.max(2.5, (tx + (q[0] / 100) * s) * 100) + '%'; e.style.top = Math.max(3.5, (ty + (q[1] / 100) * s) * 100) + '%';
+    e.style.visibility = !k || +e.dataset.j === j || !KLV.yakin ? '' : 'hidden'; // yakın planda yalnız anlatılan işaret kalır
   });
   Im.classList.remove('tik'); clearTimeout(klvAdim.t); if (k) klvAdim.t = setTimeout(() => Im.classList.add('tik'), ilk ? 300 : 950);
-  Al.innerHTML = `<span class="kano">${j + 1}</span><div class="kametin"><b>${esc(a.b)}</b><p>${esc(a.t)}</p></div>
-    <div class="kakont"><button onclick="klvAdim(KLV.adim-1)" aria-label="Önceki adım">‹</button><button onclick="klvOynaDegis()" aria-label="${KLV.oyna ? 'Duraklat' : 'Oynat'}">${KLV.oyna ? '❚❚' : '▶'}</button><button onclick="klvAdim(KLV.adim+1)" aria-label="Sonraki adım">›</button></div>
-    <i class="kaserit" style="animation-duration:${KLV_SURE}ms;${KLV.oyna ? '' : 'animation-play-state:paused'}"></i>`;
-  Al.classList.remove('gir'); void Al.offsetWidth; Al.classList.add('gir');
-  document.querySelectorAll('.kadimlar li').forEach(e => { const on = +e.dataset.j === j; e.classList.toggle('on', on); const i = e.querySelector('.kilerle'); i.style.animationDuration = KLV_SURE + 'ms'; i.style.animationPlayState = KLV.oyna ? 'running' : 'paused'; });
-  if (KLV.oyna) klvOyna();
+  M.innerHTML = klvMetin(a); M.classList.remove('gir'); void M.offsetWidth; M.classList.add('gir');
+  const S = $('#klvSerit'); S.style.animation = 'none'; void S.offsetWidth; S.style.animation = KLV.oyna && !son ? `klvSerit ${sure}ms linear both` : 'none';
+  const oy = $('#klvOy'); oy.textContent = KLV.oyna ? '❚❚' : '▶'; oy.setAttribute('aria-label', KLV.oyna ? 'Duraklat' : 'Oynat');
+  $('#klvIle').textContent = son ? 'Sonraki bölüm ›' : 'İleri ›';
+  document.querySelectorAll('.kadimlar li').forEach(e => { e.classList.toggle('on', +e.dataset.j === j); e.classList.toggle('gec', +e.dataset.j < j); });
+  klvDur(1); if (KLV.oyna && !son) KLV.zaman = setTimeout(() => { if (KLV.oyna && $('#klvZoom')) klvAdim(KLV.adim + 1); }, sure);
 }
-function klvOyna() { clearTimeout(KLV.zaman); KLV.zaman = setTimeout(() => { if (KLV.oyna && $('#klvZoom')) klvAdim(KLV.adim + 1); }, KLV_SURE); }
-function klvDur() { clearTimeout(KLV.zaman); clearTimeout(klvAdim.t); }
-function klvOynaDegis() { KLV.oyna = !KLV.oyna; if (!KLV.oyna) klvDur(); klvAdim(KLV.adim); }
+function klvDur(imlecKalsin) { clearTimeout(KLV.zaman); if (!imlecKalsin) clearTimeout(klvAdim.t); }
+function klvOynaDegis() { KLV.oyna = !KLV.oyna; const b = klvBul(KLV.bolum); klvAdim(KLV.oyna && b && KLV.adim === klvAdimlar(b).length - 1 ? 0 : KLV.adim); }
 function klvYakinDegis() { KLV.yakin = !KLV.yakin; const y = $('#klvYakin'); if (y) y.classList.toggle('on', KLV.yakin); klvAdim(KLV.adim); }
 
 /* ---------- özel bölümler ---------- */
@@ -164,36 +185,38 @@ const KLV_TUS = [ // [tuşlar, ayraç, başlık, açıklama]
   [['F1'], '', 'Kılavuz', 'Bu kılavuzu açar. Arama kutusu dışındayken ? tuşu da çalışır.']
 ];
 function klvKlavyeHTML(b) {
-  const i = klvVeri().indexOf(b);
-  return `<div class="kbolbas"><div class="kover">Bölüm ${i + 1} / ${klvVeri().length} · ${esc(b.grup)}</div><h2><span>${b.ik}</span>${esc(b.ad)}</h2><p>${esc(b.giris)} Akıllı tahtada ve erişilebilirlik açısından da kullanışlıdır.</p></div>
-    <div class="ktuslar">${KLV_TUS.map((t, j) => `<div class="ktus" style="--g:${j * 90}ms"><div class="kkap">${t[0].map((x, n) => `<kbd style="--d:${(j * 0.35 + n * 0.22).toFixed(2)}s">${x}</kbd>`).join(t[1] ? `<span>${t[1]}</span>` : '')}</div><div><b>${t[2]}</b><p>${t[3]}</p></div></div>`).join('')}</div>
-    <div class="kfare"><div class="kfi">🖱️</div><div><b>Fare ve dokunmatik ekran</b><p>Tekerlek yakınlaştırır, sürüklemek haritayı kaydırır. Dokunmatik ekranda iki parmakla büyütüp tek parmakla kaydırın; bir ile dokunmak onu seçer.</p></div></div>
+  const i = klvVeri().indexOf(b), kart = (kap, bs, t, j) => `<div class="ktus" style="--g:${j * 60}ms"><div class="kkap">${kap}</div><div><b>${bs}</b><p>${t}</p></div></div>`;
+  return `${klvBas(b)}<div class="ktuslar">${KLV_TUS.map((t, j) => kart(t[0].map((x, n) => `<kbd style="--d:${(j * 0.35 + n * 0.22).toFixed(2)}s">${x}</kbd>`).join(t[1] ? `<span>${t[1]}</span>` : ''), t[2], t[3], j)).join('')}${kart('<span class="kfi">👆</span>', 'Fare ve dokunma', 'Tekerlek ya da iki parmak yakınlaştırır; sürükleyince harita kayar. Bir ile dokunmak onu seçer.', 7)}</div>
     ${klvAltGezinti(klvVeri()[i - 1], klvVeri()[i + 1])}`;
 }
 const KLV_SSS = [
-  ['İnternet bağlantısı gerekir mi?', 'Hayır. Bilgisayarda <b>index.html</b> dosyasını çift tıklayarak açtığınızda internetsiz çalışır. Yalnızca köy aramasındaki “internette ara” seçeneği ve canlı yarışma internet ister. Siteden açtığınızda ise bir kez yüklendikten sonra internet kesilse de çalışmaya devam eder.'],
-  ['Telefona ya da bilgisayara uygulama olarak ekleyebilir miyim?', 'Evet. Atlası web sitesinden açın; tarayıcının menüsündeki <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> seçeneğini kullanın. Simgesiyle ayrı bir uygulama gibi açılır.'],
-  ['Akıllı tahtada yavaş çalışıyor, ne yapabilirim?', '<b>Öğretmen › Ayarlar</b> bölümünden <b>Hafif mod</b>u açın. Animasyonlar kapanır, köy verisi önceden yüklenmez. Adresin sonuna <code>?hafif=1</code> ekleyerek de açabilirsiniz.'],
-  ['Haritayı nasıl yazdırırım ya da indiririm?', 'Araç çubuğundaki <b>⬇️ İndir</b> düğmesinden renkli, isimli, dilsiz ya da sınır haritasını PNG, büyütülebilir SVG olarak indirin veya <b>Yazdır</b>ı seçin. Yazdırırken Türkiye (ya da seçili il) sayfaya sığdırılır.'],
-  ['Açtığım görünümü öğrencilerle nasıl paylaşırım?', '<b>🔗 Bağlantı</b> düğmesi açık görünümün adresini kopyalar. <b>Öğretmen › Karekod</b> aynı adresi karekoda çevirir; kitaplara ve panolara basabilirsiniz.'],
-  ['Canlı yarışma açılmıyor.', 'Canlı yarışma internet ister. Okul ağında ana adresi (vercel.app) kullanın; olmazsa tahtayı telefonun internetine bağlayıp deneyin. Atlasın geri kalanı internetsiz de çalışır.'],
-  ['Bir bilgi yanlış görünüyor.', 'Bilgi panelinin en altındaki <b>🚩 Bu sayfada yanlış bir bilgi mi var?</b> bağlantısıyla bildirebilirsiniz.'],
-  ['Arayüzü İngilizce kullanabilir miyim?', 'Evet. <b>Öğretmen › Ayarlar › Dil</b> bölümünden English seçin ya da adrese <code>?dil=en</code> ekleyin. Yer adları Türkçe kalır.'],
-  ['Veriler nereden geliyor?', 'İl/ilçe sınırları ve nüfus: TÜİK, HGM · iklim: MGM · tarım: TÜİK · yükselti: SRTM/GMTED · köyler: OpenStreetMap · komşu ülkeler: Natural Earth. Kaynaklar her sayfanın altında da yazar.']
+  ['İnternet gerekir mi?', 'Harita, konular, oyunlar ve çalışma kâğıtları internetsiz çalışır. Android uygulaması ilk kurulumdan sonra, site ise bir kez açıldıktan sonra internetsiz de kullanılabilir. <b>Canlı yarışma</b> ve köy aramasındaki “internette ara” seçeneği internet ister.'],
+  ['Telefonda nasıl kullanırım?', 'Android telefon ve tablette <b>Türkiye Atlası uygulamasını</b> kurabilir ya da siteyi tarayıcıda açabilirsiniz. iPhone ve iPad’de Safari ile siteyi açın. Atlas telefonda <b>yatay</b> çalışır.'],
+  ['Güncel sürüm bende mi?', '<b>Öğretmen › Ayarlar › Sürüm</b> bölümünde tarih ve saat yazar. Site kendiliğinden yenilenir. Android uygulaması internete bağlanınca yeni sürümü indirir ve “Şimdi aç” düğmesini gösterir.'],
+  ['Akıllı tahtada yavaş çalışıyor.', '<b>Öğretmen › Ayarlar</b> bölümünden <b>Hafif mod</b>u açın. Animasyonlar kapanır, harita daha hızlı çizilir.'],
+  ['Harita parmakla kayıyor.', 'Haritanın köşesindeki <b>🔒 kilit</b> düğmesine dokunun. Harita sabitlenir; + ve − düğmeleri çalışmayı sürdürür. Yeniden dokununca kilit açılır.'],
+  ['Haritayı nasıl yazdırırım?', 'Araç çubuğundaki <b>⬇️ İndir</b> düğmesinden renkli, isimli, dilsiz ya da sınır haritasını indirin veya <b>Yazdır</b>ı seçin. Harita sayfaya kendiliğinden sığar.'],
+  ['Öğrencilerle nasıl paylaşırım?', '<b>🔗 Bağlantı</b> düğmesi açık görünümün adresini kopyalar. <b>Öğretmen › Karekod</b> aynı adresi karekoda çevirir; öğrenci telefonuyla okutunca aynı harita açılır.'],
+  ['Canlı yarışma açılmıyor.', 'Tahtanın ve telefonların internete bağlı olduğundan emin olun. Okul ağı izin vermiyorsa tahtayı telefonunuzun internetine bağlayıp yeniden deneyin.'],
+  ['İngilizce kullanabilir miyim?', 'Evet. <b>Öğretmen › Ayarlar › Dil</b> bölümünden English seçin. Yer adları Türkçe kalır.'],
+  ['Veriler nereden geliyor?', 'Sınırlar ve nüfus: TÜİK, HGM · iklim: MGM · tarım: TÜİK · yükselti: SRTM/GMTED · köyler: OpenStreetMap · komşu ülkeler: Natural Earth.']
 ];
 function klvSssHTML(b) {
-  const i = klvVeri().indexOf(b);
-  return `<div class="kbolbas"><div class="kover">Bölüm ${i + 1} / ${klvVeri().length} · ${esc(b.grup)}</div><h2><span>${b.ik}</span>${esc(b.ad)}</h2><p>${esc(b.giris)}</p></div>
-    <div class="ksss">${KLV_SSS.map((s, j) => `<details style="--g:${j * 50}ms"${j === 0 ? ' open' : ''}><summary>${s[0]}</summary><p>${s[1]}</p></details>`).join('')}</div>
-    <div class="kipucu"><span>📬</span><p>Cevabını bulamadığınız bir soru mu var? ${AYAR.hataEposta ? `<a href="mailto:${esc(AYAR.hataEposta)}?subject=T%C3%BCrkiye%20Atlas%C4%B1">${esc(AYAR.hataEposta)}</a> adresine yazabilirsiniz.` : 'Öğretmeninize ya da atlası size ulaştıran kişiye sorabilirsiniz.'}</p></div>
-    ${klvAltGezinti(klvVeri()[i - 1], null)}`;
+  return `${klvBas(b)}<div class="ksss"><div class="ksoru">${KLV_SSS.map((s, j) => `<button class="${j ? '' : 'on'}" onclick="klvSoru(${j})">${s[0]}</button>`).join('')}</div>
+    <div class="kcevap" id="klvCevap" aria-live="polite"><h3>${KLV_SSS[0][0]}</h3><p>${KLV_SSS[0][1]}</p></div></div>${klvAltGezinti(klvVeri()[klvVeri().indexOf(b) - 1], null)}`;
+}
+function klvSoru(j) {
+  document.querySelectorAll('.ksoru button').forEach((e, i) => e.classList.toggle('on', i === j));
+  const c = $('#klvCevap'); c.innerHTML = `<h3>${KLV_SSS[j][0]}</h3><p>${KLV_SSS[j][1]}</p>`; c.classList.remove('gir'); void c.offsetWidth; c.classList.add('gir');
 }
 
 /* ---------- uygulamada göster: spot ışıklı tur ---------- */
 const TUR = { b: null, A: [], i: 0, iz: null, no: 0 };
+const klvIkiPanel = () => { const k = $('#kpanel'); return !!k && k.offsetWidth > 2; }; // telefonda katman ve konu listesi sağdaki panelin içindedir
 function klvOge(a) {
   const S = Array.isArray(a.s) ? a.s : [a.s]; const E = [];
-  S.forEach(s => { let L = [...document.querySelectorAll(s)]; if (a.m) L = L.filter(e => e.textContent.includes(a.m)); const e = L.find(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }); if (e) E.push(e); });
+  const tek = !klvIkiPanel();
+  S.forEach(s => { if (tek) s = s.replace('#kpanel', '#panel'); let L = [...document.querySelectorAll(s)]; if (a.m) L = L.filter(e => e.textContent.includes(a.m)); const e = L.find(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }); if (e) E.push(e); });
   return E;
 }
 function klvTur(k) {
@@ -212,7 +235,7 @@ function klvTur(k) {
       try { if (b.kur) new Function(b.kur)(); } catch (e) { }
       setTimeout(() => {
         if (no !== TUR.no) return;
-        TUR.b = b; TUR.A = b.adim.filter(a => klvOge(a).length); TUR.i = 0;
+        TUR.b = b; TUR.A = b.adim.filter(a => klvOge(a).length || (a.tel && !klvIkiPanel())); TUR.i = 0;
         if (!TUR.A.length) { TUR.b = null; kilavuzAc(b.k); toast('Bu ekran boyutunda resimli anlatım gösteriliyor.'); return; }
         klvTurCiz();
       }, b.kur ? 700 : 250);
@@ -234,6 +257,7 @@ function klvTurCiz() {
     requestAnimationFrame(() => o.classList.add('acik'));
   }
   const a = TUR.A[TUR.i], n = TUR.A.length, son = TUR.i === n - 1;
+  if (a.tel && !klvIkiPanel() && S.ptab !== a.tel) { S.ptab = a.tel; panel(); }
   klvOge(a).forEach((e, j) => { if (!j) try { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) { } });
   $('#ktKart').innerHTML = `<div class="ktust"><span class="ktno">${TUR.b.ik} ${esc(TUR.b.ad)}</span><button class="ktx" onclick="klvTurKapat()" aria-label="Turu kapat">✕</button></div>
     <div class="ktbas"><span>${TUR.i + 1}</span><b>${esc(a.b)}</b></div><p>${esc(a.t)}</p>
@@ -275,6 +299,10 @@ function klvTurKapat(bitti) {
   const o = $('#klvTur'); clearInterval(TUR.iz); removeEventListener('resize', klvTurYer);
   if (o) { o.classList.remove('acik'); setTimeout(() => o.remove(), 250); }
   if (bitti && TUR.b) { klvGorulduYaz(TUR.b.k); toast(TUR.b.k === 'basla' ? 'Tur bitti! Diğer konular için ❓ Kılavuz düğmesine basın.' : 'Tur bitti.'); }
+  if (TUR.b) { // turun açtığı arama, menü ve odak geride kalmasın
+    if (TUR.b.k === 'arama') { const q = $('#q'), r = $('#sres'); q.value = ''; if (r) r.style.display = 'none'; }
+    $('#dlMenu').classList.remove('open'); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  }
   TUR.b = null;
 }
 
@@ -327,7 +355,7 @@ document.addEventListener('keydown', e => {
   if ($('#kilavuz.acik')) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kilavuzKapat(); return; }
     if (yaz) return;
-    if (KLV.bolum && !klvBul(KLV.bolum).ozel && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); klvAdim(KLV.adim + (e.key === 'ArrowRight' ? 1 : -1)); }
+    if (KLV.bolum && !klvBul(KLV.bolum).ozel && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); klvIlerle(e.key === 'ArrowRight' ? 1 : -1); }
     if (e.key === ' ' && KLV.bolum && !klvBul(KLV.bolum).ozel && !/BUTTON|SUMMARY/.test(e.target.nodeName)) { e.preventDefault(); klvOynaDegis(); }
     return;
   }
