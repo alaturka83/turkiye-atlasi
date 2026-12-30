@@ -253,7 +253,7 @@ function hideTip() { tip.style.display = 'none'; }
 svg.addEventListener('mousemove', e => {
   if (drag && moved) return;
   const t = e.target; let h = '';
-  if (S.game) { hideTip(); return; }
+  if (S.game || CN.rol) { hideTip(); return; } // oyunda ve canlı yarışmada il adı ipucu olarak çıkmaz
   if (fizAktif()) h = fizTip(e, t);
   else if ((t.classList.contains('koy') || t.classList.contains('koyl') || t.classList.contains('kalan')) && KOY[S.ilce] && KOY[S.ilce].liste) { const k = KOY[S.ilce].liste[+t.dataset.k]; h = `<b>${esc(k.ad)}</b><br><small>${k.tur}${k.nf ? ' · ' + nf(k.nf) + ' kişi' : ''}</small>`; }
   else if (t.dataset && t.dataset.n !== undefined && t.closest('#gNokta')) { const n = NOKTA[+t.dataset.n]; h = `<b>${noktaIk(n)} ${esc(n.ad)}</b><br><small>${esc(n.t)}${n.p ? ' · ' + IL[n.p].a : ''}</small>`; }

@@ -124,7 +124,8 @@ function panelOyun() {
     const ybKart = OY.grp === 'Temel' ? [[0, '🧩 İl Yapbozu', 'İlleri sürükleyip haritadaki yerine bırak.'], [1, '🧩 Gizli Yapboz', 'İl adı yazmaz; şekline bakarak yerleştir.']].map(([i, ad, ac]) => { const b = ybEnIyi(OY.bolge, i); return `<button class="gt" style="--c1:#fef9c3;--c2:#fde68a" onclick="OY.isimsiz=${!!i};yapbozBasla()"><span class="e">${i ? '❓' : '🧩'}</span><span class="t"><b>${ad.slice(3)}</b><small>${ac}</small>${b ? `<em>⏱️ ${sureYaz(b)}</em>` : ''}</span><span class="go">▶</span></button>`; }).join('') : '';
     const kartlar = ybKart + Object.entries(OYUNLAR).filter(([, o]) => o.grp === OY.grp).map(([k, o]) => { const b = enIyi(k, o.tumu ? '' : OY.bolge); const yok = !o.tumu && o.adet && o.adet(aset) < 3;
       return `<button class="gt" ${yok ? 'disabled title="Bu bölgede yeterli soru yok"' : ''} style="--c1:${o.bg[0]};--c2:${o.bg[1]}" onclick="oyunBasla('${k}')"><span class="e">${o.e}</span><span class="t"><b>${o.ad}</b><small>${yok ? 'Bu bölgede soru yok' : o.ac}</small>${b ? `<em>🏆 ${b}</em>` : ''}</span><span class="go">▶</span></button>`; }).join('');
-    const body = `<div class="gayar">
+    const body = `<a class="cnkatk" href="?katil"><span>📱</span><b>Canlı yarışmaya katıl<small>Öğretmeninin verdiği 6 haneli kodla</small></b><i>›</i></a>
+    <div class="gayar">
       <div class="ayar"><label>Oyuncu</label>${opt('kisi', [[1, '👤 Tek'], [2, '⚔️ 2 takım'], [3, '3 takım'], [4, '4 takım']])}</div>
       <div class="ayar"><label>Soru</label>${opt('sayi', [[10, '10'], [20, '20'], [30, '30']])}</div>
       <div class="ayar"><label for="oyAlan">Alan</label><select id="oyAlan" aria-label="Oyun alanı (bölge)" onchange="OY.bolge=this.value;panel()"><option value="">Tüm Türkiye</option>${Object.keys(BOLGELER).map(b => `<option ${OY.bolge === b ? 'selected' : ''} value="${b}">${b} Bölgesi</option>`).join('')}</select></div>

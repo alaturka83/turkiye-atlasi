@@ -18,7 +18,7 @@ function ikonla(kok) {
   const w = document.createTreeWalker(kok, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeType === 1 ? (IK_ATLA.has(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT });
   const L = []; let n; while ((n = w.nextNode())) { EMOJI_RE.lastIndex = 0; if (EMOJI_RE.test(n.nodeValue)) L.push(n); }
   L.forEach(t => {
-    const s = t.nodeValue, f = document.createDocumentFragment(); let son = 0, deg = false;
+    const s = t.nodeValue, f = document.createDocumentFragment(); let son = 0, deg = false; EMOJI_RE.lastIndex = 0; // matchAll kaldığı yerden başlamasın
     for (const m of s.matchAll(EMOJI_RE)) {
       const b = IKON[ikKey(m[0])]; if (!b) continue;
       if (m.index > son) f.appendChild(document.createTextNode(s.slice(son, m.index)));

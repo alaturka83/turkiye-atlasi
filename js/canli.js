@@ -18,7 +18,9 @@ function cnHata(e) {
   return /permission-denied/.test(k) ? 'Bulut izin vermedi. Firebase güvenlik kuralları yayınlanmamış olabilir.' : /operation-not-allowed|admin-restricted/.test(k) ? "Firebase'de adsız (Anonymous) giriş kapalı." : /resource-exhausted|quota/.test(k) ? 'Bugünkü ücretsiz bulut sınırı doldu. Yarın yeniden deneyin.' : /too-many/.test(k) ? 'Çok fazla deneme yapıldı. Biraz sonra yeniden deneyin.' : 'Buluta bağlanılamadı. İnternet bağlantısını kontrol edin.';
 }
 const cnBirak = () => { CN.ab.forEach(f => f()); CN.ab = []; if (CN.cb) CN.cb(); CN.cb = null; };
-const cnBagYaz = kopuk => { CN.kopuk = kopuk; document.querySelectorAll('#cnBag').forEach(b => { b.textContent = kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''; }); };
+// kısa gecikmelerde uyarı gösterilmez
+const cnBagYaz = kopuk => { clearTimeout(CN.bz); if (kopuk && !CN.kopuk) { CN.bz = setTimeout(() => cnBagGoster(true), 3000); return; } cnBagGoster(kopuk); };
+const cnBagGoster = kopuk => { CN.kopuk = kopuk; document.querySelectorAll('#cnBag').forEach(b => { b.textContent = kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''; }); };
 // başkasının odasından gelen soru metni: yalnız düz etiketler ve sınıf adları kalır
 function cnTemiz(h) {
   const d = new DOMParser().parseFromString('<body>' + String(h || '').slice(0, 3000), 'text/html');
@@ -50,12 +52,18 @@ async function cnOdaAc() {
     await cnBaglan(); await cnSureli(BULUT.eskileriSil(), 12000).catch(() => { });
     let kod; for (let i = 0; i < 6; i++) { kod = String(100000 + Math.floor(Math.random() * 900000)); if (!await cnSureli(BULUT.odaVar(kod))) break; }
     await cnSureli(BULUT.odaAc(kod, { durum: 'bekle', oyun: CN.oyun, oyunAd: OYUNLAR[CN.oyun].ad, adet: CN.adet, sure: CN.sure, soru: null, sonuc: null, puan: {} }));
-    Object.assign(CN, { rol: 'ogretmen', kod, n: 0, veri: { durum: 'bekle' }, oyn: {}, cev: {}, puan: {}, dogru: [], H: { havuz: ILS, bolge: '', sorulan: new Set() } });
+    Object.assign(CN, { rol: 'ogretmen', kod, n: 0, lobi: true, veri: { durum: 'bekle' }, oyn: {}, cev: {}, puan: {}, dogru: [], H: { havuz: ILS, bolge: '', sorulan: new Set() } });
     cnKaydet(); cnOgrDinle();
   } catch (e) { toast(cnHata(e)); }
   CN.aciliyor = false; panel();
 }
+// yarışma boyunca tahtadaki haritada il adları gizlenir (cevap tahtadan okunmasın); oda kapanınca geri gelir
+function cnAdlar(gizle) {
+  if (gizle) { if (CN.eskiAd === undefined) CN.eskiAd = S.names; S.names = false; } else { if (CN.eskiAd === undefined) return; S.names = CN.eskiAd; CN.eskiAd = undefined; }
+  $('#bNames').classList.toggle('on', S.names); hideTip(); labels();
+}
 function cnOgrDinle() {
+  cnAdlar(true); cnUyanik(true);
   cnBirak(); const h = e => { cnBagYaz(true); console.warn(e.code || e); };
   CN.ab.push(BULUT.odaDinle(CN.kod, (v, kopuk) => { if (v) CN.veri = v; cnBagYaz(kopuk); cnDegisti(); }, h));
   CN.ab.push(BULUT.oyuncuDinle(CN.kod, m => { CN.oyn = m; cnDegisti(); }, h));
@@ -72,18 +80,18 @@ async function cnDevam() {
 }
 async function cnEskiKapat() { const D = cnKayit(); cnSakla('tatlas_cn_ogr', null); panel(); try { await cnBaglan(); await BULUT.odaSil(D.kod); } catch (e) { } }
 function cnDegisti() {
-  if (CN.rol === 'ogretmen') { if (S.mode === 'ogretmen' && S.ogr === 'canli') cnOgretmenCiz(); if (CN.veri.durum === 'soru' && CN.veri.soru && CN.veri.soru.n === CN.n) cnTumuCevapladi(); if (CN.veri.durum === 'cevap' || CN.veri.durum === 'bitti') clearInterval(CN.t); }
+  if (CN.rol === 'ogretmen') { cnLobiCiz(); if (S.mode === 'ogretmen' && S.ogr === 'canli') cnOgretmenCiz(); if (CN.veri.durum === 'soru' && CN.veri.soru && CN.veri.soru.n === CN.n) cnTumuCevapladi(); if (CN.veri.durum === 'cevap' || CN.veri.durum === 'bitti') clearInterval(CN.t); }
   else if (CN.rol === 'ogrenci') cnOgrenciCiz();
 }
 const cnKatilim = () => siteAdresi() + '?katil=' + CN.kod;
-const cnOyuncular = () => Object.entries(CN.oyn).map(([id, o]) => ({ id, ad: o.ad, puan: (CN.puan[id] || {}).puan || 0 })).sort((a, b) => b.puan - a.puan || a.ad.localeCompare(b.ad, 'tr'));
+const cnOyuncular = () => Object.entries(CN.oyn).map(([id, o]) => ({ id, ad: o.ad, puan: (CN.puan[id] || {}).puan || 0 })).sort((a, b) => b.puan - a.puan || cnAdSade(a.ad).localeCompare(cnAdSade(b.ad), 'tr'));
 function cnOgretmenCiz() {
   const k = $('#cnOgr'); if (!k) return;
   const V = CN.veri, O = cnOyuncular(), d = V.durum;
   const ust = `<div class="cnkod"><div>${qrSVG(cnKatilim(), 120)}</div><div><small>Katılım kodu</small><b>${CN.kod}</b><code>${esc(cnKatilim())}</code><span id="cnBag" class="muted">${CN.kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''}</span></div></div>`;
   const tablo = O.length ? `<div class="list">${O.map((o, i) => `<div class="li"><span class="no">${i + 1}</span><span class="nm">${esc(o.ad)}${d === 'soru' ? ` <small>${CN.cev[o.id] ? '✔ cevapladı' : '…'}</small>` : ''}</span><span class="vl">${o.puan || 0}</span>${d !== 'bitti' ? `<button class="cncik" onclick="cnCikar('${esc(o.id)}')" title="Odadan çıkar" aria-label="${esc(o.ad)} odadan çıkar">✕</button>` : ''}</div>`).join('')}</div>` : '<p class="muted">Henüz katılan yok. Öğrenciler karekodu okutsun.</p>';
   let ort = '';
-  if (d === 'bekle') ort = `<button class="btn big" onclick="cnSoru()" ${O.length ? '' : 'disabled'}>▶ Yarışmayı başlat (${O.length} öğrenci)</button>`;
+  if (d === 'bekle') ort = `<button class="btn big" onclick="cnSoru()" ${O.length ? '' : 'disabled'}>▶ Yarışmayı başlat (${O.length} öğrenci)</button><button class="btn alt cnbuy" onclick="cnLobi(true)">🔍 Karekodu büyüt</button>`;
   else if (d === 'soru') { const c = O.filter(o => CN.cev[o.id]).length; ort = `<div class="qcard">${V.soru.kart}</div><div class="cnsay"><b id="cnSn">${Math.max(0, CN.sure - Math.floor((Date.now() - CN.bas) / 1000))}</b> sn · ${c}/${O.length} cevap</div><button class="btn alt" onclick="cnCevapla()">Cevabı göster</button>`; }
   else if (d === 'cevap') ort = `<div class="qcard">${V.soru.kart}</div><p class="cnsonuc">✅ Doğru cevap: <b>${(V.sonuc.dogru || []).map(p => IL[p].a).join(', ')}</b> · ${V.sonuc.dogruSayi}/${O.length} öğrenci bildi</p>${CN.n < CN.adet ? `<button class="btn big" onclick="cnSoru()">Sonraki soru (${CN.n + 1}/${CN.adet}) ›</button>` : `<button class="btn big" onclick="cnBitir()">🏆 Sonuçları göster</button>`}`;
   else if (d === 'bitti') ort = `<div class="podyum">${O.slice(0, 3).map((o, i) => `<div class="p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(o.ad)}</b><small>${o.puan || 0} puan</small></div>`).join('')}</div><button class="btn alt" onclick="cnKapat()">Odayı kapat</button>`;
@@ -95,7 +103,7 @@ async function cnSoru() {
   const def = OYUNLAR[CN.oyun]; let q, tr = 0; do { q = def.soru(CN.H); tr++; } while ((CN.H.sorulan.has(q.key) || !q.dogru.length) && tr < 60);
   const once = [CN.n, CN.dogru, CN.bas];
   CN.n++; CN.dogru = q.dogru; CN.bas = Date.now(); cnCevapDinle();
-  document.querySelectorAll('.hint-ok').forEach(e => e.classList.remove('hint-ok'));
+  document.querySelectorAll('.cndogru').forEach(e => e.classList.remove('cndogru'));
   try {
     await cnSureli(BULUT.odaYaz(CN.kod, { soru: { n: CN.n, kart: q.kart, sure: CN.sure, toplam: CN.adet }, durum: 'soru', sonuc: null }));
     CN.H.sorulan.add(q.key); CN.bas = Date.now(); cnKaydet(); if (SES.oku) seslendir(soruMetni(q)); cnSayac();
@@ -109,62 +117,148 @@ async function cnCevapla() {
   cnOyuncular().forEach(o => { const c = CN.cev[o.id], ok = !!c && CN.dogru.includes(c.p), kaz = ok ? 10 + Math.max(0, 10 - Math.floor((c.t || 0) / 1000)) : 0; if (ok) ds++; P[o.id] = { ad: o.ad, puan: o.puan + kaz, son: kaz }; });
   try {
     await cnSureli(BULUT.odaYaz(CN.kod, { durum: 'cevap', sonuc: { n: CN.n, dogru: CN.dogru, dogruSayi: ds }, puan: P }));
-    CN.puan = P; cnKaydet(); cnOgretmenCiz(); CN.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('hint-ok'));
+    CN.puan = P; cnKaydet(); cnOgretmenCiz(); CN.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru'));
   } catch (e) { toast(cnHata(e)); setTimeout(() => { if (CN.veri.durum === 'soru') cnSayac(); }, 3000); }
   CN.cevapliyor = false;
 }
 async function cnBitir() { try { await cnSureli(BULUT.odaYaz(CN.kod, { durum: 'bitti' })); konfeti(); SFX.bitti(); } catch (e) { toast(cnHata(e)); } }
 async function cnKapat() {
-  clearInterval(CN.t); const kod = CN.kod; cnBirak(); cnSakla('tatlas_cn_ogr', null); document.querySelectorAll('.hint-ok').forEach(e => e.classList.remove('hint-ok'));
-  Object.assign(CN, { rol: null, kod: '', veri: {}, oyn: {}, cev: {}, puan: {}, n: 0 }); panel();
+  clearInterval(CN.t); const kod = CN.kod; cnBirak(); cnAdlar(false); cnUyanik(false); cnSakla('tatlas_cn_ogr', null); document.querySelectorAll('.cndogru').forEach(e => e.classList.remove('cndogru'));
+  Object.assign(CN, { rol: null, kod: '', veri: {}, oyn: {}, cev: {}, puan: {}, n: 0 }); cnLobiCiz(); panel();
   try { await cnSureli(BULUT.odaSil(kod), 15000); } catch (e) { cnHata(e); }
 }
-/* ---------- öğrenci (?katil=KOD) ---------- */
-async function cnOgrenciBasla(kod) {
-  CN.rol = 'ogrenci'; CN.kod = kod; document.documentElement.classList.add('ogrenci');
-  CN.ad = cnAl('tatlas_cn_ad') || ''; try { CN.benim = JSON.parse(cnAl('tatlas_cn_cvp_' + kod)) || {}; } catch (e) { CN.benim = {}; }
-  S.names = false; KM.acik = false; $('#bNames').classList.remove('on'); labels(); komsuGoster(); cnOgrenciCiz();
-  if (cnAl('tatlas_cn_' + kod)) { CN.katildi = true; cnOgrenciCiz(); try { await cnBaglan(); cnOgrenciDinle(); } catch (e) { toast(cnHata(e)); CN.katildi = false; cnOgrenciCiz(); } }
+/* ---------- tahtada büyük katılım ekranı ---------- */
+function cnLobiCiz() {
+  let k = $('#cnLobi'); const V = CN.veri, ac = CN.rol === 'ogretmen' && CN.lobi && V.durum === 'bekle' && S.mode === 'ogretmen' && S.ogr === 'canli';
+  if (!ac) { if (k) k.remove(); return; }
+  const O = cnOyuncular();
+  if (!k) { // karekod yalnız bir kez çizilir, öğrenci katıldıkça yalnız liste yenilenir
+    k = document.createElement('div'); k.id = 'cnLobi'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Katılım ekranı');
+    k.innerHTML = `<div class="lbsol"><div class="lbqr">${qrSVG(cnKatilim(), 400)}</div><p>Karekodu telefonunun kamerasıyla okut</p></div>
+      <div class="lbsag"><small>${esc(OYUNLAR[CN.oyun].e + ' ' + OYUNLAR[CN.oyun].ad)}</small><span class="lbk">Katılım kodu</span><b class="lbkod">${CN.kod.slice(0, 3)} ${CN.kod.slice(3)}</b>
+      <p class="lbadr">Karekod okunmuyorsa: <b>${esc(siteAdresi().replace(/^https?:\/\//, '').replace(/index\.html$/, ''))}?katil</b></p><h3 id="lbS"></h3><div class="lbad" id="lbL"></div>
+      <div class="row"><button class="btn big" id="lbB" onclick="cnSoru()"></button><button class="btn alt" onclick="cnLobi(false)">Küçült</button></div></div>`;
+    document.body.appendChild(k);
+  }
+  $('#lbS').textContent = O.length ? O.length + ' öğrenci katıldı' : 'Öğrenciler bekleniyor…';
+  $('#lbL').innerHTML = O.map(o => `<span>${esc(o.ad)}</span>`).join('');
+  const b = $('#lbB'); b.disabled = !O.length; b.textContent = '▶ Başlat';
 }
+function cnLobi(ac) { CN.lobi = ac; cnLobiCiz(); }
+// yarışma sürerken telefonun ve tahtanın ekranı kararmasın
+let cnUyK = null;
+async function cnUyanik(ac) {
+  CN.uyanik = ac;
+  try { if (ac && !cnUyK && navigator.wakeLock && document.visibilityState === 'visible') { cnUyK = await navigator.wakeLock.request('screen'); cnUyK.addEventListener('release', () => { cnUyK = null; }); } else if (!ac && cnUyK) { await cnUyK.release(); } } catch (e) { cnUyK = null; }
+}
+document.addEventListener('visibilitychange', () => { if (CN.uyanik && document.visibilityState === 'visible') cnUyanik(true); });
+/* ---------- öğrenci (?katil=KOD) ---------- */
+// adın başına konan resim: hepsi uygulamanın kendi simgesi, her cihazda aynı görünür
+const CN_RESIM = ['🐑', '🐔', '🐠', '🦇', '🐄', '🐐', '🌻', '🍉', '🍓', '🚗', '🚢', '⭐'];
+const cnAdSade = ad => String(ad).replace(EMOJI_RE, '').trim();
+async function cnOgrenciBasla(kod) {
+  CN.rol = 'ogrenci'; CN.kod = kod || ''; document.documentElement.classList.add('ogrenci');
+  CN.ad = cnAl('tatlas_cn_ad') || ''; CN.resim = cnAl('tatlas_cn_resim') || CN_RESIM[Math.floor(Math.random() * CN_RESIM.length)];
+  try { CN.benim = JSON.parse(cnAl('tatlas_cn_cvp_' + kod)) || {}; } catch (e) { CN.benim = {}; }
+  S.names = false; KM.acik = false; $('#bNames').classList.remove('on'); labels(); komsuGoster(); cnOgrenciCiz();
+  document.documentElement.classList.remove('katiliyor');
+  if (kod && cnAl('tatlas_cn_' + kod)) { CN.katildi = true; cnOgrenciCiz(); try { await cnBaglan(); cnOgrenciDinle(); } catch (e) { CN.katildi = false; cnOgrenciCiz(); cnUyar(cnHata(e)); } }
+}
+const cnUyar = m => { const u = $('#cnUyari'); if (u) u.textContent = m; };
+function cnResimSec(i) { CN.resim = CN_RESIM[i]; document.querySelectorAll('#cnGiris .cnres button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); }); }
+function cnKodDegis() { CN.ad = ($('#cnAd') || {}).value || CN.ad; CN.kod = ''; CN.cikti = false; cnOgrenciCiz(); $('#cnKodY').focus(); }
 async function cnKatil() {
-  const ad = ($('#cnAd').value || '').trim().slice(0, 20); if (!ad) { $('#cnAd').focus(); return; }
-  if (!cnVar()) { toast('Yarışma sunucusu ayarlanmamış.'); return; }
-  const b = $('#cnKatilB'); b.disabled = true; b.textContent = '⏳ Bağlanılıyor…';
+  const kg = $('#cnKodY'), kod = kg ? kg.value.replace(/\D/g, '') : CN.kod, ad = cnAdSade($('#cnAd').value || '').slice(0, 15);
+  if (kod.length !== 6) { cnUyar('Tahtadaki 6 haneli kodu yaz.'); if (kg) kg.focus(); return; }
+  if (!ad) { cnUyar('Önce adını yaz.'); $('#cnAd').focus(); return; }
+  if (!cnVar()) { cnUyar('Yarışma sunucusu ayarlanmamış.'); return; }
+  const b = $('#cnKatilB'); if (b.disabled) return; b.disabled = true; b.textContent = '⏳ Bağlanılıyor…'; cnUyar(''); $('#cnAd').blur();
+  const olmadi = m => { b.disabled = false; b.textContent = 'Yarışmaya katıl'; cnUyar(m); };
   try {
-    await cnBaglan(); if (!await cnSureli(BULUT.odaVar(CN.kod))) { toast('Bu kodla açık oda yok.'); cnOgrenciCiz(); return; }
-    await cnSureli(BULUT.katil(CN.kod, ad)); CN.ad = ad; CN.katildi = true; cnSakla('tatlas_cn_' + CN.kod, '1'); cnSakla('tatlas_cn_ad', ad); cnOgrenciDinle(); cnOgrenciCiz();
-  } catch (e) { toast(/permission-denied/.test(e.code || '') ? 'Bu yarışma bitmiş ya da kapatılmış.' : cnHata(e)); CN.ad = ad; cnOgrenciCiz(); }
+    await cnBaglan(); if (!await cnSureli(BULUT.odaVar(kod))) { olmadi('Bu kodla açık oda yok. Kodu tahtadan kontrol et.'); return; }
+    await cnSureli(BULUT.katil(kod, CN.resim + ' ' + ad));
+    if (kod !== CN.kod) { CN.kod = kod; CN.benim = {}; history.replaceState(null, '', location.pathname + '?katil=' + kod); }
+    CN.ad = ad; CN.katildi = true; CN.cikti = false; cnSakla('tatlas_cn_' + kod, '1'); cnSakla('tatlas_cn_ad', ad); cnSakla('tatlas_cn_resim', CN.resim); cnOgrenciDinle(); cnOgrenciCiz(); cnUyanik(true);
+  } catch (e) { olmadi(/permission-denied/.test(e.code || '') ? 'Bu yarışma bitmiş ya da kapatılmış.' : cnHata(e)); }
 }
 function cnOgrenciDinle() {
   cnBirak(); const h = e => { cnBagYaz(true); console.warn(e.code || e); };
   CN.ab.push(BULUT.odaDinle(CN.kod, (v, kopuk) => { if (!v && kopuk) { cnBagYaz(true); return; } CN.veri = v || { durum: 'kapali' }; cnDegisti(); cnBagYaz(kopuk); if (!v) cnAyril(); }, h));
   CN.ab.push(BULUT.benDinle(CN.kod, var_ => { if (!var_ && CN.katildi && CN.veri.durum !== 'kapali') setTimeout(() => { if (CN.veri.durum !== 'kapali' && CN.katildi) { CN.katildi = false; cnAyril(); CN.cikti = true; cnOgrenciCiz(); } }, 1200); }, () => { }));
 }
-function cnAyril() { cnBirak(); cnSakla('tatlas_cn_' + CN.kod, null); cnSakla('tatlas_cn_cvp_' + CN.kod, null); CN.benim = {}; }
+function cnAyril() { cnBirak(); clearInterval(CN.ot); cnUyanik(false);['', 'cvp_', 't_'].forEach(k => cnSakla('tatlas_cn_' + k + CN.kod, null)); CN.benim = {}; CN.sec = null; }
+/* tam ekran karşılama: ad yazma, bekleme ve bitiş ekranları */
+function cnTam(anahtar, h, ust) {
+  let k = $('#cnGiris');
+  if (!h) { if (k) k.remove(); return; }
+  if (!k) {
+    k = document.createElement('div'); k.id = 'cnGiris';
+    const yol = [...document.querySelectorAll('#gIl path.il')].map((p, i) => `<path d="${p.getAttribute('d')}" fill="${['#7fb2dc', '#ffb75e', '#8fd6c1', '#ff8a7a', '#c3b8e0'][i % 5]}"/>`).join('');
+    k.innerHTML = `<svg class="cnfon" viewBox="${FULL.join(' ')}" aria-hidden="true">${yol}</svg><div class="cnkart"></div>`; document.body.appendChild(k);
+  }
+  k.classList.toggle('ust', !!ust); // dik tutulurken de görünür (ad yazmak dikey tutuşta kolaydır)
+  if (k.dataset.a === anahtar) return; k.dataset.a = anahtar; k.lastElementChild.innerHTML = h;
+}
+const cnBagS = () => `<span id="cnBag" class="muted">${CN.kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''}</span>`;
 function cnOgrenciCiz() {
-  const V = CN.veri || {}, d = V.durum, ben = (V.puan || {})[CN.uid], sira = () => Object.entries(V.puan || {}).sort((a, b) => b[1].puan - a[1].puan).findIndex(x => x[0] === CN.uid) + 1;
-  const il = p => IL[p] ? IL[p].a : '';
+  const V = CN.veri || {}, d = V.durum, ben = (V.puan || {})[CN.uid], puan = ben ? +ben.puan || 0 : 0, sira = () => Object.entries(V.puan || {}).sort((a, b) => b[1].puan - a[1].puan).findIndex(x => x[0] === CN.uid) + 1;
+  const il = p => IL[p] ? IL[p].a : '', kim = `<div class="cnbres">${CN.resim}</div>`;
+  if (!CN.katildi) {
+    if (d === 'kapali') { cnTam('kapali', `<div class="cnbres">👏</div><h1>Oda kapandı</h1><p>Katıldığın için teşekkürler!</p><button class="btn big" onclick="location.href=location.pathname">🗺️ Atlası aç</button>`, true); return; }
+    cnTam('form' + CN.kod + !!CN.cikti, `<div class="cnbas"><span class="cnlogo">TR</span><span>Türkiye Atlası<b>Canlı yarışma</b></span></div>
+      <h1>${CN.cikti ? 'Odadan çıkarıldın' : 'Yarışmaya katıl'}</h1>${CN.cikti ? '<p>Yeniden katılmak için uygun bir ad yaz.</p>' : ''}
+      <div class="cniki${CN.kod ? '' : ' c2'}"><div>${CN.kod ? `<div class="cnkodk"><span>Oda kodu <b>${esc(CN.kod)}</b></span><button class="lnk" onclick="cnKodDegis()">Değiştir</button></div>` : `<label for="cnKodY">Tahtadaki kod</label><input id="cnKodY" class="kodg" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off" oninput="cnUyar('');if(this.value.replace(/\\D/g,'').length===6)$('#cnAd').focus()">`}</div>
+      <div><label for="cnAd">Adın</label><input id="cnAd" maxlength="15" value="${esc(CN.ad)}" placeholder="Adını yaz" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" oninput="cnUyar('')" onkeydown="if(event.key==='Enter')cnKatil()"></div></div>
+      <span class="cnet" id="cnResT">Resmini seç</span><div class="cnres" role="group" aria-labelledby="cnResT">${CN_RESIM.map((e, i) => `<button type="button" class="${e === CN.resim ? 'on' : ''}" aria-pressed="${e === CN.resim}" aria-label="${i + 1}. resim" onclick="cnResimSec(${i})">${e}</button>`).join('')}</div>
+      <p class="cnuyari" id="cnUyari" role="alert"></p><button class="btn big" id="cnKatilB" onclick="cnKatil()">Yarışmaya katıl</button><p class="cnnot">Soyadını yazma. Takma ad da olabilir.</p>`, true);
+    return;
+  }
+  if (!d) { cnTam('bag', `${kim}<h1>Bağlanılıyor…</h1>${cnBagS()}`); return; }
+  if (d === 'kapali') { CN.katildi = false; cnOgrenciCiz(); return; }
+  if (d === 'bekle') { cnTam('bekle', `${kim}<h1>Hoş geldin ${esc(CN.ad)}!</h1><p>Öğretmenin yarışmayı başlatmasını bekle.</p><div class="cnnokta"><i></i><i></i><i></i></div>${cnBagS()}`); return; }
+  if (d === 'bitti') { clearInterval(CN.ot); cnUyanik(false); const s = sira(); cnTam('bitti' + s + '/' + puan, `<div class="cnbres">${s && s <= 3 ? ['🥇', '🥈', '🥉'][s - 1] : '🏁'}</div><h1>${s ? s + '. oldun!' : 'Yarışma bitti'}</h1><p class="cnbp"><b>${puan}</b> puan</p><p>${s && s <= 3 ? 'Tebrikler' : 'Eline sağlık'} ${esc(CN.ad)}!</p>`, true); return; }
+  cnTam();
   let h = '';
-  if (!CN.katildi) h = `<h2>${CN.cikti ? 'Odadan çıkarıldın' : 'Yarışmaya katıl'}</h2>${CN.cikti ? '<p>Yeniden katılmak için uygun bir ad yaz.</p>' : ''}<p>Oda kodu: <b>${esc(CN.kod)}</b></p><label class="f" for="cnAd">Adın (takma ad olabilir)</label><input id="cnAd" maxlength="20" value="${esc(CN.ad)}" autocomplete="off" onkeydown="if(event.key==='Enter')cnKatil()"><button class="btn big" id="cnKatilB" style="margin-top:10px" onclick="cnKatil()">Katıl</button>`;
-  else if (!d) h = '<p>Bağlanılıyor…</p>';
-  else if (d === 'kapali') h = `<div class="cnsn ok">Oda kapandı</div><p>Katıldığın için teşekkürler!</p><button class="btn big" onclick="location.href=location.pathname">🗺️ Atlası aç</button>`;
-  else if (d === 'bekle') h = `<h2>👋 Hoş geldin ${esc(CN.ad)}</h2><p>Öğretmenin yarışmayı başlatmasını bekle.</p>`;
-  else if (d === 'soru' && V.soru) {
-    if (CN.sonN !== V.soru.n) { CN.sonN = V.soru.n; CN.alindi = Date.now(); document.querySelectorAll('.cnsec,.hint-ok').forEach(e => e.classList.remove('cnsec', 'hint-ok')); }
-    h = `<div class="cnust">Soru ${+V.soru.n}/${+V.soru.toplam} · ${ben ? ben.puan || 0 : 0} puan</div><div class="qcard">${cnTemiz(V.soru.kart)}</div>${CN.benim[V.soru.n] ? '<p class="cnok">✔ Cevabın gönderildi. Sonucu bekle.</p>' : '<p class="cnyon">👇 Haritada doğru ile dokun.</p>'}`;
+  if (d === 'soru' && V.soru) {
+    const n = +V.soru.n;
+    if (CN.sonN !== n) cnYeniSoru(n);
+    h = `<div class="cnust"><span>Soru ${n}/${+V.soru.toplam}</span><span>${puan} puan</span></div><div class="cnsure"><i id="cnSb"></i></div><div class="qcard">${cnTemiz(V.soru.kart)}</div>${CN.benim[n] ? '<p class="cnok">✔ Cevabın gönderildi. Sonucu bekle.</p>'
+      : CN.sec ? '<button class="btn big cngon" id="cnGonder" onclick="cnGonder()">Cevabı gönder</button><p class="cnnot">Turuncu ili seçtin. Değiştirmek için başka ile dokun.</p>' : '<p class="cnyon">👈 Haritada doğru ile dokun.</p><p class="cnnot">İller küçük geliyorsa iki parmağınla ya da + ile yakınlaştır.</p>'}`;
   } else if (d === 'cevap' && V.sonuc) {
-    const c = CN.benim[V.sonuc.n], ok = c && V.sonuc.dogru.includes(c);
-    h = `<div class="cnsn ${ok ? 'ok' : 'no'}">${ok ? '✅ Doğru!' : c ? '❌ Yanlış' : '⏱️ Süre doldu'}</div><p>Doğru cevap: <b>${V.sonuc.dogru.map(il).join(', ')}</b></p><p>${ok && ben ? '+' + (+ben.son || 0) + ' puan · ' : ''}Toplam <b>${ben ? +ben.puan || 0 : 0}</b> puan${sira() ? ` · <b>${sira()}.</b> sıradasın` : ''}</p>`;
-    document.querySelectorAll('.hint-ok').forEach(e => e.classList.remove('hint-ok')); V.sonuc.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('hint-ok'));
-  } else if (d === 'bitti') { const s = sira(); h = `<div class="cnsn ok">🏁 Yarışma bitti</div><p>${s ? `<b>${s}.</b> oldun · ` : ''}${ben ? +ben.puan || 0 : 0} puan</p>${s && s <= 3 ? '<p style="font-size:40px;margin:0">' + ['🥇', '🥈', '🥉'][s - 1] + '</p>' : ''}`; }
-  const ac = document.activeElement && document.activeElement.id === 'cnAd'; if (ac && !CN.katildi && $('#cnAd') && !$('#cnKatilB').disabled) return; // ad yazılırken yeniden çizme
-  panelEl.innerHTML = `<div class="ph"><div class="over">Canlı yarışma · Türkiye Atlası</div></div><div class="pb cnogr">${h}<span id="cnBag" class="muted">${CN.kopuk ? '⚠️ Bağlantı yeniden kuruluyor…' : ''}</span></div>`;
+    clearInterval(CN.ot); CN.sec = null;
+    const n = V.sonuc.n, c = CN.benim[n], ok = !!c && V.sonuc.dogru.includes(c);
+    if (CN.sonS !== n) { CN.sonS = n; if (ok && navigator.vibrate) try { navigator.vibrate(60); } catch (e) { } }
+    h = `<div class="cnsn ${ok ? 'ok' : 'no'}">${ok ? '✅ Doğru!' : c ? '❌ Yanlış' : '⏱️ Süre doldu'}</div><p>Doğru cevap: <b>${V.sonuc.dogru.map(il).join(', ')}</b></p>${c && !ok ? `<p>Senin cevabın: <b>${il(c)}</b></p>` : ''}<p>${ok && ben ? '+' + (+ben.son || 0) + ' puan · ' : ''}Toplam <b>${puan}</b> puan${sira() ? ` · <b>${sira()}.</b> sıradasın` : ''}</p>`;
+    document.querySelectorAll('.cndogru').forEach(e => e.classList.remove('cndogru')); V.sonuc.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru'));
+  }
+  panelEl.innerHTML = `<div class="ph cnph"><span class="cnpr">${CN.resim}</span><b>${esc(CN.ad)}</b></div><div class="pb cnogr">${h}${cnBagS()}</div>`; cnSureCiz();
 }
-async function canliCevap(p) {
-  const V = CN.veri; if (!CN.katildi || V.durum !== 'soru' || !V.soru || CN.benim[V.soru.n]) return;
-  const n = V.soru.n; CN.benim[n] = p; // çift dokunuş ikinci kez göndermesin
-  document.querySelectorAll('.cnsec').forEach(e => e.classList.remove('cnsec')); ilPaths[p].classList.add('cnsec'); SFX.klik('il');
-  try { await cnSureli(BULUT.cevap(CN.kod, n, p, Math.min(120000, Date.now() - CN.alindi))); cnSakla('tatlas_cn_cvp_' + CN.kod, CN.benim); cnOgrenciCiz(); }
-  catch (e) { if (CN.veri.durum === 'soru' && CN.veri.soru.n === n) { delete CN.benim[n]; toast('Cevap gönderilemedi, tekrar dokun.'); } else { delete CN.benim[n]; cnOgrenciCiz(); } ilPaths[p].classList.remove('cnsec'); }
+function cnYeniSoru(n) {
+  CN.sonN = n; CN.sec = null; document.querySelectorAll('.cnsec,.cndogru').forEach(e => e.classList.remove('cnsec', 'cndogru'));
+  // sayfa yenilenirse süre baştan başlamasın
+  let t = null; try { t = JSON.parse(cnAl('tatlas_cn_t_' + CN.kod)); } catch (e) { }
+  CN.alindi = t && t.n === n ? t.t : Date.now(); cnSakla('tatlas_cn_t_' + CN.kod, { n, t: CN.alindi });
+  if (CN.benim[n] && ilPaths[CN.benim[n]]) ilPaths[CN.benim[n]].classList.add('cnsec');
+  if (S.view === 'tr') setVB(homeBox());
+  clearInterval(CN.ot); CN.ot = setInterval(cnSureCiz, 250);
 }
-(function () { const m = location.search.match(/[?&]katil=(\d{6})/); if (m) addEventListener('load', () => setTimeout(() => cnOgrenciBasla(m[1]), 50)); })();
+const cnKalan = () => (CN.veri.soru ? +CN.veri.soru.sure || 20 : 20) - (Date.now() - CN.alindi) / 1000;
+function cnSureCiz() {
+  if (CN.veri.durum !== 'soru') return; const b = $('#cnSb'), k = cnKalan();
+  if (b) { b.style.width = Math.max(0, Math.min(100, k / (+CN.veri.soru.sure || 20) * 100)) + '%'; b.classList.toggle('az', k < 6); }
+  if (k < 2 && CN.sec && !CN.gonderiyor) cnGonder(); // seçip göndermeyi unutanın cevabı süre bitmeden gider
+}
+// haritaya dokununca il seçilir; düğmeyle ya da aynı ile bir daha dokununca gönderilir
+function canliCevap(p) {
+  const V = CN.veri; if (!CN.katildi || V.durum !== 'soru' || !V.soru || CN.benim[V.soru.n] || CN.gonderiyor) return;
+  if (CN.sec === p) { if (Date.now() - CN.secT > 450) cnGonder(); return; } // çift dokunuş onay sayılmaz
+  CN.sec = p; CN.secT = Date.now(); document.querySelectorAll('.cnsec').forEach(e => e.classList.remove('cnsec')); ilPaths[p].classList.add('cnsec'); SFX.klik('il'); cnOgrenciCiz();
+}
+async function cnGonder() {
+  const V = CN.veri, p = CN.sec; if (!p || !CN.katildi || V.durum !== 'soru' || CN.benim[V.soru.n] || CN.gonderiyor) return;
+  const n = V.soru.n; CN.gonderiyor = true; CN.benim[n] = p; const b = $('#cnGonder'); if (b) { b.disabled = true; b.textContent = '⏳ Gönderiliyor…'; }
+  try { await cnSureli(BULUT.cevap(CN.kod, n, p, Math.max(0, Math.min(120000, CN.secT - CN.alindi)))); cnSakla('tatlas_cn_cvp_' + CN.kod, CN.benim); }
+  catch (e) { delete CN.benim[n]; if (CN.veri.durum === 'soru' && CN.veri.soru.n === n) { CN.sec = p; if (cnKalan() > 2) toast('Cevap gönderilemedi, tekrar dokun.'); } }
+  CN.gonderiyor = false; if (CN.katildi) cnOgrenciCiz();
+}
+(function () { const m = location.search.match(/[?&]katil(?:=(\d{6}))?(?=&|$|=)/); if (m) addEventListener('load', () => setTimeout(() => cnOgrenciBasla(m[1]), 50)); })();
