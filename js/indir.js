@@ -36,7 +36,7 @@ function exportSVG(tur, R) {
     if (tur !== 'dilsiz') { fizExportEtiket(out, k, sw); fizExportLejant(out, vb, vb[1] + vb[3] + foot * .12, foot * .42); }
   } else if (S.view === 'tr') {
     if (tur === 'kontur') add(GEO.tr, '#fff', '#1d2433', 1.8);
-    else ILS.forEach(x => add(x.d, renkli ? ilPaths[x.p].style.fill : '#fff', renkli ? '#fff' : '#1d2433', renkli ? 1 : 1.1));
+    else ILS.forEach(x => add(x.d, renkli ? ilPaths[x.p].style.fill : '#fff', renkli ? (S.layer ? '#7c8aa0' : '#fff') : '#1d2433', renkli ? 1 : 1.1));
     if (S.all && renkli) ILCE.forEach(x => add(x.d, 'none', 'rgba(255,255,255,.7)', .4));
     su(false);
     if (tur === 'isimli' || tur === 'svg') ILS.forEach(x => yaz(x, x.a, 2.6 * k));

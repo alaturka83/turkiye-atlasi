@@ -153,7 +153,7 @@ function noktaPaneli(L) {
   const gr = {}; G.forEach(n => (gr[n.t] = gr[n.t] || []).push(n));
   const liste = Object.entries(gr).map(([t, A]) => `<h3>${TUR_IK[t] || ''} ${esc(t)} <span class="muted" style="text-transform:none;letter-spacing:0">${A.length}</span></h3><div class="list">${A.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(n => { const il = n.p ? IL[n.p] : null, z = n.i != null ? ILCE[n.i] : null; return `<button class="li${S.noktaSel === n.j ? ' on' : ''}" onclick="noktaSec(${n.j},true)"><span class="no" style="background:${TEMA_KAT[n.k].renk}18">${noktaIk(n)}</span><span class="nm">${esc(n.ad)}<small>${il ? (z ? esc(ilceAdi(z)) + ' · ' : '') + il.a : ''}</small></span></button>`; }).join('')}</div>`).join('');
   const yht = L.yht ? `<h3>🚄 Hızlı tren hatları</h3><div class="list">${(TEMA.yht || []).map(h => `<div class="li" style="cursor:default"><span class="no" style="background:#fee2e2">🚄</span><span class="nm">${esc(h.ad)}<small>yaklaşık güzergâh</small></span></div>`).join('')}</div>` : '';
-  return `<div class="tiles t3" style="margin-bottom:10px">${tile('Kayıt', T.length)}${tile('İl sayısı', new Set(T.map(n => n.p).filter(Boolean)).size)}${tile('Tür', new Set(T.map(n => n.t)).size)}</div>` + sel + filtre + yht + liste;
+  return (T.length ? `<div class="tiles t3" style="margin-bottom:10px">${tile('Kayıt', T.length)}${tile('İl sayısı', new Set(T.map(n => n.p).filter(Boolean)).size)}${tile('Tür', new Set(T.map(n => n.t)).size)}</div>` : '') + sel + filtre + yht + liste;
 }
 // il paneli: Ekonomi sekmesi
 function ilEkonomi(p) {

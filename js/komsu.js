@@ -56,12 +56,20 @@ function komsuKenarCiz(L) {
   let k = $('#kmKenar'); if (!k) { k = document.createElement('div'); k.id = 'kmKenar'; k.className = 'kmkenar'; $('#mapbox').appendChild(k); }
   if (!L || !L.length || gKomsuL.style.display === 'none') { k.innerHTML = ''; return; }
   const W0 = svg.clientWidth, H = svg.clientHeight, [vx, vy, vw, vh] = VB, ek = sagBosluk(), W = W0 - ek;
+  // haritadaki yazıların ekrandaki yerleri: etiket bir il ya da deniz adının üstüne gelmesin
+  const Z = window.MOBIL_Z || 1, or = Math.min(W0 / vw, H / vh), ox = (W0 - vw * or) / 2, oy = (H - vh * or) / 2, dolu = [], kut = svg.getBoundingClientRect(), gen = 128 * Z, yuk = 13 * Z;
+  gLbl.querySelectorAll('text[data-il]').forEach(t => { if (t.style.display === 'none') return; const f = +t.getAttribute('font-size') * or, x = (+t.getAttribute('x') - vx) * or + ox, y = (+t.getAttribute('y') - vy) * or + oy, w = t.textContent.length * f * .31; dolu.push([x - w, y - f * .55, x + w, y + f * .55]); });
+  gKomsuL.querySelectorAll('text').forEach(t => { const r = t.getBoundingClientRect(); if (r.width) dolu.push([r.left - kut.left, r.top - kut.top, r.right - kut.left, r.bottom - kut.top]); });
+  // sağ üstte yakınlaştırma düğmelerine yer bırakılır; aranan yer etiketin o yükseklikteki gerçek konumudur
+  const sagP = y => ek ? ek : y < 230 * Z ? 60 * Z : 8, bosY = (sol, y) => {
+    for (let i = 0; i < 26; i++) { const q = y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 12 * Z; if (q < 16 || q > H - 16) continue; const x0 = sol ? 8 : W0 - sagP(q) - gen, x1 = x0 + gen; if (!dolu.some(r => r[0] < x1 && r[2] > x0 && r[1] < q + yuk && r[3] > q - yuk)) { dolu.push([x0, q - yuk, x1, q + yuk]); return q; } }
+    return y; };
   k.innerHTML = L.map(c => {
     const sx = (c.x - vx) / vw * W0, sy = (c.y - vy) / vh * H, sol = sx < 0, sag = sx > W, ust = sy < 0, alt = sy > H;
     const aci = sol && ust ? 225 : sol && alt ? 135 : sag && ust ? 315 : sag && alt ? 45 : sol ? 180 : sag ? 0 : ust ? 270 : 90, ok = `<i class="kmok" style="transform:rotate(${aci}deg)">→</i>`;
     const B = KOMSU.baskent.find(b => b[0] === c.ad), km = B ? kmUzak(B[2], B[3]) : 0;
     let st;
-    if (sol || sag) { const y = Math.max(16, Math.min(H - 16, sy)); st = (sol ? 'left:8px;' : `right:${ek ? ek : y < 230 * (window.MOBIL_Z || 1) ? 60 * (window.MOBIL_Z || 1) : 8}px;`) + `top:${y}px`; }
+    if (sol || sag) { const y0 = Math.max(16, Math.min(H - 16, sy)), y = bosY(sol, y0); st = (sol ? 'left:8px;' : `right:${sagP(y)}px;`) + `top:${y}px`; }
     else { const x = Math.max(60, Math.min(W - 120, sx)); st = `left:${x}px;` + (ust ? 'top:8px' : 'bottom:8px'); }
     return `<button class="kmc ${sol ? 'sol' : sag ? 'sag' : ''}" style="${st}" onclick="komsuGit(${c.x},${c.y})" title="${esc(c.ad)} (${esc(B ? B[1] : '')} başkenti) · Ankara'ya kuş uçuşu ≈ ${km} km">${sag ? '' : ok + ' '}<b>${esc(c.ad)}</b><small>${km} km</small>${sag ? ' ' + ok : ''}</button>`;
   }).join('');

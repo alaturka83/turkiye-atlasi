@@ -33,7 +33,7 @@ function konuMeta(l) {
   if (l.tip === 'urun') return l.il.length + ' öne çıkan il';
   if (l.tip === 'nokta') { const n = noktaListesi(l).length; return n ? n + ' yer · harita noktası' : 'Hat haritası'; }
   if (l.tip === 'bolge') return '7 bölge';
-  if (l.zaman) return '81 il · ' + NUFUS_TARIH.yil[0] + '–' + NUFUS_TARIH.yil[NUFUS_TARIH.yil.length - 1] + ' kaydırıcı';
+  if (l.zaman) return NUFUS_TARIH.yil[0] + '–' + NUFUS_TARIH.yil[NUFUS_TARIH.yil.length - 1] + ' yılları';
   return '81 il · ' + (l.birim || 'değer');
 }
 function konuKart(l, L) { return `<button class="kt ${L && L.id === l.id ? 'on' : ''}" style="--kc:${KAT_RENK[l.kat] || '#64748b'}" onclick="konuTik('${l.id}')" title="${esc(l.ad)}"><span class="ki">${l.ik || '📊'}</span><span class="kx"><b>${esc(l.ad)}</b><small>${konuMeta(l)}</small></span><span class="kch">›</span></button>`; }

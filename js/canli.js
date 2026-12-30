@@ -62,6 +62,16 @@ function cnAdlar(gizle) {
   if (gizle) { if (CN.eskiAd === undefined) CN.eskiAd = S.names; S.names = false; } else { if (CN.eskiAd === undefined) return; S.names = CN.eskiAd; CN.eskiAd = undefined; }
   $('#bNames').classList.toggle('on', S.names); hideTip(); labels();
 }
+// oda açıkken öğretmen başka sayfaya geçerse harita olağan haline döner; yarışmaya dönmek için düğme kalır
+const cnTahta = () => CN.rol === 'ogretmen' && S.mode === 'ogretmen' && S.ogr === 'canli';
+function cnYer() {
+  if (CN.rol === 'ogrenci') return;
+  const t = cnTahta(), acik = CN.rol === 'ogretmen'; let b = $('#cnDon');
+  if (t !== (CN.eskiAd !== undefined)) cnAdlar(t);
+  const y = t && CN.veri.durum === 'cevap' ? CN.dogru : []; for (const p in ilPaths) ilPaths[p].classList.toggle('cndogru', y.includes(+p));
+  if (acik && !t) { if (!b) { b = document.createElement('button'); b.id = 'cnDon'; b.onclick = () => { S.ogr = 'canli'; if (S.mode === 'ogretmen') panel(); else go('ogretmen/canli'); }; document.body.appendChild(b); } b.textContent = `📱 Yarışma odası açık (${CN.kod}) · Geri dön`; } else if (b) b.remove();
+  cnLobiCiz();
+}
 function cnOgrDinle() {
   cnAdlar(true); cnUyanik(true);
   cnBirak(); const h = e => { cnBagYaz(true); console.warn(e.code || e); };
@@ -117,7 +127,7 @@ async function cnCevapla() {
   cnOyuncular().forEach(o => { const c = CN.cev[o.id], ok = !!c && CN.dogru.includes(c.p), kaz = ok ? 10 + Math.max(0, 10 - Math.floor((c.t || 0) / 1000)) : 0; if (ok) ds++; P[o.id] = { ad: o.ad, puan: o.puan + kaz, son: kaz }; });
   try {
     await cnSureli(BULUT.odaYaz(CN.kod, { durum: 'cevap', sonuc: { n: CN.n, dogru: CN.dogru, dogruSayi: ds }, puan: P }));
-    CN.puan = P; cnKaydet(); cnOgretmenCiz(); CN.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru'));
+    CN.puan = P; cnKaydet(); cnOgretmenCiz(); if (cnTahta()) CN.dogru.forEach(p => ilPaths[p] && ilPaths[p].classList.add('cndogru'));
   } catch (e) { toast(cnHata(e)); setTimeout(() => { if (CN.veri.durum === 'soru') cnSayac(); }, 3000); }
   CN.cevapliyor = false;
 }

@@ -1091,3 +1091,14 @@ html.telefon body.ogrm .kgtur{grid-template-columns:repeat(4,1fr)}html.telefon .
 .syic{flex:1;min-height:0;overflow:auto}
 @media screen{.syk{zoom:var(--sz,1)}}
 @media print{body.sayfali>*:not(#sayfa){display:none!important}html:has(body.sayfali),body.sayfali{height:auto;overflow:visible;background:#fff;display:block}#sayfa{position:static;display:block;background:#fff}.syust{display:none}.syic{overflow:visible}}
+/* il sınırları: açık renkli konu haritalarında, oyunlarda ve komşu illerde de belli olsun */
+#map .il,#map2 .il{stroke:#fff}
+body[data-k="1"] #map .il,body.kriki #map2 .il{stroke:#7c8aa0;stroke-width:.65}
+body[data-m=oyun] #map .il{stroke:#94a3b8}
+#map .il.dim{stroke:#b4c0cf;stroke-width:.7}
+body[data-k="1"] #map .il.sel,#map .il.sel,body.kriki #map2 .il.sel{stroke:#0f172a;stroke-width:1.8}
+#map .il.cndogru{stroke:#14532d!important;stroke-width:1.6}#map .il.cnsec{stroke:#7c2d12!important;stroke-width:1.8}#map .il.cnyanlis{stroke:#7f1d1d!important;stroke-width:1.6}
+#cnDon{position:fixed;left:50%;bottom:calc(18px*var(--z,1));transform:translateX(-50%);z-index:55;border:0;border-radius:999px;background:#b91c1c;color:#fff;font:inherit;font-weight:700;font-size:calc(14.5px*var(--z,1));padding:.75em 1.3em;box-shadow:0 8px 24px rgba(15,23,42,.3);white-space:nowrap}
+@media print{#cnDon{display:none}}
+.pb h3>.ei{margin-right:.45em}.pb h3:has(>.ei){justify-content:flex-start}
+#cnDon{bottom:calc(64px*var(--z,1))}

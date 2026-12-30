@@ -29,7 +29,7 @@ function kpanelCiz() {
   k.querySelector('.kpb').scrollTop = sc;
 }
 function panel() {
-  panelCiz();
+  panelCiz(); cnYer();
   if (SN.acik) { clearTimeout(panel.sn); panel.sn = setTimeout(snGuncelle, 0); }
 }
 function panelCiz() {

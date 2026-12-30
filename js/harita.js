@@ -121,7 +121,7 @@ function legend() {
 }
 function legendHTML(L) {
   if (L.tip === 'bolge') { return Object.entries(BOLGELER).map(([b, o]) => `<span><i style="background:${o.r}"></i>${b}</span>`).join(''); }
-  if (L.tip === 'nokta') { return `<b>${L.ik} ${esc(L.ad)}</b><span>${noktaListesi(L).length} nokta</span>${L.yht ? '<span><i style="background:#dc2626;height:4px;border-radius:2px"></i>Hızlı tren</span>' : ''}<span><i style="background:#fde7cf"></i>1 kayıt</span><span><i style="background:#fbcf9f"></i>2</span><span><i style="background:#f6ad66"></i>3+ kayıt olan il</span>`; }
+  if (L.tip === 'nokta') { return `<b>${L.ik} ${esc(L.ad)}</b>${noktaListesi(L).length ? `<span>${noktaListesi(L).length} nokta</span>` : ''}${L.yht ? '<span><i style="background:#dc2626;height:4px;border-radius:2px"></i>Hızlı tren</span>' : ''}${noktaListesi(L).length ? '<span><i style="background:#fde7cf"></i>1 kayıt</span><span><i style="background:#fbcf9f"></i>2</span><span><i style="background:#f6ad66"></i>3+ kayıt olan il</span>' : ''}`; }
   if (L.tip === 'urun') { return `<b>${L.ik} ${esc(L.ad)}</b><span><i style="background:#ea8a1f"></i>1. sıradaki il</span><span><i style="background:#f6b44a"></i>2–3.</span><span><i style="background:#fcdc9c"></i>Öne çıkan diğer iller</span>`; }
   const dv = Object.values(L.d).filter(v => v !== undefined && v !== null && !isNaN(v)), q = L._q || []; const ed = [Math.min(...dv), ...q, Math.max(...dv)];
   return `<b>${L.ik || '📊'} ${esc(L.ad)}${L.zaman ? ' · ' + NUFUS_TARIH.yil[NZ.i] : ''}</b>` + (L.pal || SEQ).map((c, i) => `<span><i style="background:${c}"></i>${L.esik ? (i === 0 ? '< ' + fmtShort(q[0]) : i === 4 ? '> ' + fmtShort(q[3]) : fmtShort(q[i - 1]) + '–' + fmtShort(q[i])) : fmtShort(ed[i]) + (ed[i] < 0 || ed[i + 1] < 0 ? ' … ' : '–') + fmtShort(ed[i + 1])}</span>`).join('') + (L.zaman ? '<span><i style="background:#e9edf3"></i>il değildi</span>' : '') + (L.birim ? `<span class="muted">(${esc(L.birim)})</span>` : '');
@@ -208,6 +208,7 @@ svg.addEventListener('click', e => {
   const t = e.target;
   if (YB) return;
   if (CN.rol === 'ogrenci') { if (t.classList.contains('il')) canliCevap(+t.dataset.p); return; }
+  if (cnTahta() && ['soru', 'cevap'].includes(CN.veri.durum)) return; // yarışma sürerken tahtadaki haritaya dokunmak ekranı değiştirmesin
   if (KS.acik && fizAktif()) { kesitTik(e); return; }
   if (SN.dilsiz && !S.game && S.view === 'tr' && t.classList.contains('il')) { sunumIlGoster(+t.dataset.p); return; }
   if (S.game) { if (t.classList.contains('il')) gameClick(+t.dataset.p, t, e); return; }
@@ -254,7 +255,7 @@ function hideTip() { tip.style.display = 'none'; }
 svg.addEventListener('mousemove', e => {
   if (drag && moved) return;
   const t = e.target; let h = '';
-  if (S.game || CN.rol) { hideTip(); return; } // oyunda ve canlı yarışmada il adı ipucu olarak çıkmaz
+  if (S.game || CN.rol === 'ogrenci' || cnTahta()) { hideTip(); return; } // oyunda ve canlı yarışmada il adı ipucu olarak çıkmaz
   if (fizAktif()) h = fizTip(e, t);
   else if ((t.classList.contains('koy') || t.classList.contains('koyl') || t.classList.contains('kalan')) && KOY[S.ilce] && KOY[S.ilce].liste) { const k = KOY[S.ilce].liste[+t.dataset.k]; h = `<b>${esc(k.ad)}</b><br><small>${k.tur}${k.nf ? ' · ' + nf(k.nf) + ' kişi' : ''}</small>`; }
   else if (t.dataset && t.dataset.n !== undefined && t.closest('#gNokta')) { const n = NOKTA[+t.dataset.n]; h = `<b>${noktaIk(n)} ${esc(n.ad)}</b><br><small>${esc(n.t)}${n.p ? ' · ' + IL[n.p].a : ''}</small>`; }
