@@ -1152,3 +1152,31 @@ html.telefon .himza img{height:40px}
 .fziller span{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#c2410c}.fziller i{width:11px;height:11px;border-radius:50%;background:#ea580c}
 .fzdon{display:flex;align-items:center;gap:6px;width:100%;border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:12px;padding:10px 13px;margin-bottom:10px;font-size:14px;font-weight:600;text-align:left}.fzdon:hover{background:#ffedd5}
 .fztumu{width:100%;margin-top:12px;justify-content:center}
+/* ---------- mesafe ölçme (siyasi harita) ---------- */
+#map.olcmod,#map.olcmod .il,#map.olcmod .ilce,#map.olcmod .koy,#map.olcmod .koyl{cursor:crosshair}
+#gOlc{pointer-events:none}
+#map .olm{fill:#1d4ed8;stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+#map .oll{fill:none;stroke:#b91c1c;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#map .olu{stroke:#b91c1c;stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+#map .olh{fill:none;stroke:#1d4ed8;stroke-width:2.5;vector-effect:non-scaling-stroke}
+#map .oln{fill:#b91c1c;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#map .olk{fill:#fff;stroke:#b91c1c;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#map text.olt{fill:#7f1d1d;font-weight:800;stroke:none;text-anchor:middle;dominant-baseline:central}
+.olckart{position:absolute;left:10px;bottom:10px;z-index:6;width:min(390px,calc(100% - 20px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:9px 11px}
+.olckart .olu1{display:flex;gap:6px;align-items:center}.olckart .olu1 b{font-size:14px;margin-right:auto}.olckart .olu1 .tb{display:inline-flex!important;height:32px;padding:0 10px}
+.olckart p{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.olckart .olsonuc{display:flex;align-items:baseline;gap:8px;margin-top:4px}.olckart .olsonuc strong{font-size:27px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.olckart .olsonuc span{font-size:13px;color:var(--soft)}
+.olckart small{color:var(--soft);font-size:12px}.olckart i{font-style:normal;color:var(--soft);margin:0 6px}
+.olckart .olyol{font-size:13.5px}
+.olckart ol{list-style:none;margin:4px 0 0;padding:0;max-height:116px;overflow:auto;font-size:13px}
+.olckart li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line)}.olckart li>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.snbilgi .olckart{bottom:106px}
+html.olcek .olckart{zoom:var(--z,1)}
+/* alçak ekran (telefon): tek satır; haritayı örtmesin diye alt bilgi satırının yerine geçer */
+.olckart.ince{display:flex;align-items:center;gap:10px;left:6px;bottom:6px;width:auto;max-width:calc(100% - 12px);padding:4px 5px 4px 11px;border-radius:12px;white-space:nowrap}
+.olckart.ince .olu1{order:2;flex:none;margin-left:auto}.olckart.ince .olu1 b,.olckart.ince ol,.olckart.ince .olsonuc~p{display:none}
+.olckart.ince p,.olckart.ince .olsonuc{margin:0}.olckart.ince .olsonuc strong{font-size:19px}.olckart.ince p,.olckart.ince .olyol{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.snbilgi .olckart.ince{bottom:6px;max-width:calc(100% - min(400px,32vw) - 24px)}
+.mapcard>.olckart.ince{position:static;max-width:none;margin-top:5px;padding:2px 2px 2px 9px;border:0;box-shadow:none}.mapcard:has(>.olckart) .mapfoot{display:none}
+html.telefon body.snbilgi .sunumbar{gap:2px;padding:4px}html.telefon body.snbilgi .sunumbar button{min-width:30px;padding:0 5px}
+@media print{#olcKart,#map .olm,#map .olu,#map .olh{display:none!important}}

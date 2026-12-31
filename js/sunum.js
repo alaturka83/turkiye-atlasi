@@ -32,6 +32,7 @@ function sunumBarCiz() {
   b.innerHTML = `<div class="sg"><button class="${md === 'kesfet' ? 'on' : ''}" onclick="sunumMod('kesfet')">🗺️ Siyasi</button><button class="${md === 'fiziki' ? 'on' : ''}" onclick="sunumMod('fiziki')">⛰️ Fiziki</button></div>
     <button class="${S.names && !SN.dilsiz ? 'on' : ''}" onclick="sunumAd()" title="İl adlarını göster / gizle">🏷️ İsimler</button>
     <button class="${SN.dilsiz ? 'on' : ''}" onclick="sunumDilsiz()" title="Dilsiz harita: ile dokununca adı görünür">❓ Dilsiz</button>
+    ${olcUygun() ? `<button class="${OLC.acik ? 'on' : ''}" onclick="olcAc()" title="Mesafe ölç: haritada iki ya da daha çok noktaya dokunun" aria-label="Mesafe ölç">📏</button>` : ''}
     <span class="ay"></span>
     ${[['#dc2626', 'Kırmızı'], ['#2563eb', 'Mavi'], ['#facc15', 'Fosforlu sarı']].map(([c, a]) => `<button class="kr ${k === c ? 'on' : ''}" style="--kc:${c}" onclick="kalemSec('${c}')" title="Kalem: ${a}" aria-label="Kalem: ${a}">✏️</button>`).join('')}
     <button onclick="kalemTemizle()" title="Çizimleri sil">🧽</button>
