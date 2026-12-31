@@ -11,7 +11,7 @@ oz = lambda f: hashlib.md5(open(os.path.join(K, f), 'rb').read()).hexdigest()[:8
 p = os.path.join(K, 'index.html'); s = open(p, encoding='utf8').read()
 bag = re.findall(r'(?:src|href)="((?:css|js|data)/[^"?]+)\?v=[^"]*"', s)
 for f in bag: s = re.sub(r'((?:src|href)="' + re.escape(f) + r')\?v=[^"]*"', r'\1?v=' + oz(f) + '"', s)
-TEMBEL = ['data/ses.js', 'data/fiziki.js', 'data/fiziki_resim.js', 'data/koy.js', 'data/fiziki_renk.webp', 'data/fiziki_gri.webp']
+TEMBEL = ['js/lib/bulut.js', 'data/ses.js', 'data/fiziki.js', 'data/fiziki_resim.js', 'data/koy.js', 'data/fiziki_renk.webp', 'data/fiziki_gri.webp']
 SUR = {f: oz(f) for f in TEMBEL if os.path.exists(os.path.join(K, f))}
 s = re.sub(r'<script>window\.SURUM=.*?;</script>', '<script>window.SURUM=' + json.dumps(SUR, separators=(',', ':')) + ';</script>', s)
 open(p, 'w', encoding='utf8').write(s)

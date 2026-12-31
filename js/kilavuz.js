@@ -301,6 +301,7 @@ function klvTurKapat(bitti) {
   if (bitti && TUR.b) { klvGorulduYaz(TUR.b.k); toast(TUR.b.k === 'basla' ? 'Tur bitti! Diğer konular için ❓ Kılavuz düğmesine basın.' : 'Tur bitti.'); }
   if (TUR.b) { // turun açtığı arama, menü ve odak geride kalmasın
     if (TUR.b.k === 'arama') { const q = $('#q'), r = $('#sres'); q.value = ''; if (r) r.style.display = 'none'; }
+    if (TUR.b.k === 'mesafe' && OLC.acik) olcKapat();
     $('#dlMenu').classList.remove('open'); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   }
   TUR.b = null;

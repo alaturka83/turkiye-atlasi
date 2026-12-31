@@ -7,7 +7,7 @@
    "ad": "Başlarken",
    "grup": "Temel",
    "ozet": "Ekranın bölümleri, arama ve haritada gezinme.",
-   "giris": "Türkiye Atlası tek ekrandan oluşur: üstte sekmeler ve arama, solda harita, sağda bilgi paneli. Bu bölümde ekranın her parçasını tanıyacaksınız.",
+   "giris": "Atlas tek ekrandan oluşur: üstte sekmeler ve arama, solda harita, sağda bilgi paneli. Ekranın her parçasını sırayla tanıyalım.",
    "h": "",
    "adim": [
     {
@@ -23,12 +23,12 @@
     {
      "s": "#mapbox",
      "b": "Harita",
-     "t": "Bir ile tıklayınca o ilin sayfası açılır. Fare tekerleğiyle yakınlaşın, basılı tutup sürükleyerek gezinin. Dokunmatik ekranda iki parmakla büyütün."
+     "t": "Bir ile dokunun; o ilin sayfası açılır. İki parmakla ya da fare tekerleğiyle yakınlaşın, sürükleyerek gezinin."
     },
     {
      "s": ".zoom",
-     "b": "Yakınlaştırma düğmeleri",
-     "t": "+ ve − ile yakınlaşıp uzaklaşın. ⤢ haritayı ekrana sığdırır, ⌂ Türkiye görünümüne geri döndürür."
+     "b": "Harita düğmeleri",
+     "t": "🔒 haritayı sabitler. + ve − yakınlaştırıp uzaklaştırır. ⤢ haritayı ekrana sığdırır, ⌂ Türkiye görünümüne döndürür."
     },
     {
      "s": [
@@ -36,7 +36,7 @@
       "#dlMenu"
      ],
      "b": "Araç çubuğu",
-     "t": "Konular, isimler, göller ve akarsular, tüm ilçeler, komşu ülkeler, sunum modu, bağlantı ve indirme düğmeleri buradadır. Fiziki haritada yükselti kesiti düğmesi de görünür."
+     "t": "Konular, isimler, göller ve akarsular, bütün ilçeler, komşu ülkeler, mesafe ölçme, sunum modu, bağlantı ve indirme düğmeleri buradadır."
     },
     {
      "s": "#panel",
@@ -46,7 +46,7 @@
     {
      "s": ".mapfoot",
      "b": "Alt bilgi satırı",
-     "t": "Renklerin açıklaması ve o an neler yapabileceğinizi anlatan kısa bir ipucu burada yer alır."
+     "t": "Renklerin açıklaması ya da o an neler yapabileceğinizi anlatan kısa bir ipucu yazar."
     }
    ]
   },
@@ -56,7 +56,7 @@
    "ad": "İl ve ilçe sayfaları",
    "grup": "Temel",
    "ozet": "Bir ilin nüfusu, meşhurları, ekonomisi, iklimi ve ilçeleri.",
-   "giris": "Haritada bir ile ya da arama sonucuna tıkladığınızda o ilin sayfası açılır. İlçeye tıklarsanız ilçe sayfasına, oradan da köy ve mahallelere inersiniz.",
+   "giris": "Haritada bir ile dokununca o ilin sayfası açılır. İlçeye dokununca ilçe sayfasına, oradan köy ve mahallelere inersiniz.",
    "h": "il/35",
    "adim": [
     {
@@ -67,7 +67,7 @@
     {
      "s": "#gIlce",
      "b": "İlçeler",
-     "t": "İlin ilçeleri renkli görünür. Bir ilçeye tıklayınca köyleri ve mahalleleriyle birlikte ilçe sayfası açılır. Gri alanlar komşu illerdir."
+     "t": "İlçeler renkli görünür. Birine dokununca köyleri ve mahalleleriyle ilçe sayfası açılır. Gri alanlar komşu illerdir."
     },
     {
      "s": "#panel .seg",
@@ -147,6 +147,44 @@
    "ipucu": "Dilsiz harita çıktısı sınıfta boyama ve yazma etkinlikleri için hazırdır."
   },
   {
+   "k": "mesafe",
+   "ik": "📏",
+   "ad": "Mesafe ölçme",
+   "grup": "Haritalar",
+   "ozet": "İki yer arasındaki kuş uçuşu ve karayolu uzaklığı.",
+   "giris": "Siyasi haritada dokunduğunuz noktalar arasındaki gerçek uzaklığı kilometre olarak gösterir. İki il merkezi seçerseniz karayolu uzaklığı da yazar.",
+   "h": "",
+   "kur": "olcHazir(34,6,7)",
+   "bekle": 2200,
+   "adim": [
+    {
+     "s": "#bOlc",
+     "b": "Aracı açın",
+     "t": "Araç çubuğundaki 📏 Mesafe düğmesine basın. Aynı düğme sunum modunda da vardır."
+    },
+    {
+     "s": "#mapbox",
+     "b": "Noktalara dokunun",
+     "t": "Mavi noktalar şehir merkezleridir; yakınlaşınca ilçe merkezleri de çıkar. Boş bir yere dokunarak da ölçebilirsiniz."
+    },
+    {
+     "s": "#olcKart .olsonuc",
+     "b": "Kuş uçuşu ve karayolu",
+     "t": "Siyah sayı kuş uçuşu, mavi sayı karayolu uzaklığıdır. Karayolu değeri yalnız il merkezleri arasında yazar."
+    },
+    {
+     "s": "#olcKart ol",
+     "b": "Rota",
+     "t": "Dokunmayı sürdürürseniz rota uzar; her parçanın uzunluğu ayrı ayrı listelenir."
+    },
+    {
+     "s": "#olcKart .olu1",
+     "b": "Düzeltme",
+     "t": "Geri al son noktayı, Temizle bütün noktaları siler. ✕ ya da Esc tuşu aracı kapatır."
+    }
+   ]
+  },
+  {
    "k": "fiziki",
    "ik": "⛰️",
    "ad": "Fiziki harita",
@@ -172,12 +210,12 @@
     {
      "s": "#kpanel .fzrows",
      "b": "Katmanlar",
-     "t": "Sıradağlar, zirveler, ovalar, platolar, göller, akarsular, kıyı şekilleri ve fay hatları. Kutucuk katmanı açıp kapatır; adına tıklarsanız listesi açılır."
+     "t": "Dağlar, zirveler, ovalar, platolar, göller, akarsular, kıyılar ve fay hatları. Kutucuk katmanı açıp kapatır; adına dokununca listesi açılır."
     },
     {
      "s": "#mapbox",
      "b": "Yer şekline dokunun",
-     "t": "Haritada bir dağa, ovaya ya da göle dokunduğunuzda bilgisi açılır. İmlecin altındaki yerin yükseltisi ipucu kutusunda görünür."
+     "t": "Haritada bir dağa, ovaya ya da göle dokununca bilgisi açılır."
     },
     {
      "s": "#panel",
@@ -197,7 +235,7 @@
    "ad": "Yükselti kesiti",
    "grup": "Haritalar",
    "ozet": "İki nokta arasındaki dağları ve ovaları grafikte görün.",
-   "giris": "Kesit aracı haritada seçtiğiniz iki nokta arasındaki yükseltiyi grafiğe döker. Karadeniz'den Akdeniz'e giderken hangi dağların aşıldığını öğrencilerinizle birlikte görebilirsiniz.",
+   "giris": "Haritada seçtiğiniz iki nokta arasındaki yükseltiyi grafiğe döker. Karadeniz’den Akdeniz’e giderken hangi dağların aşıldığını gösterir.",
    "h": "fiziki",
    "kur": "kesitAc();kesitHazir(0)",
    "bekle": 3200,
@@ -235,38 +273,40 @@
    "ad": "Konular",
    "grup": "Haritalar",
    "ozet": "Siyasi haritayı nüfusa, iklime, tarıma, sanayiye ya da turizme göre renklendirin: 170'ten fazla konu.",
-   "giris": "Konular siyasi haritanın katmanlarıdır: illeri bir değere göre renklendirir ya da haritaya simgeler yerleştirir. Nüfustan fındık üretimine, UNESCO mirasından mağaralara kadar pek çok konu hazırdır.",
+   "giris": "Konular haritayı bir değere göre renklendirir ya da üzerine simgeler yerleştirir: nüfus, iklim, fındık üretimi, UNESCO mirası, mağaralar ve daha fazlası.",
    "h": "konu/nufus",
    "adim": [
     {
      "s": "#bKonu",
      "b": "Konular düğmesi",
-     "t": "Siyasi haritanın üstündeki bu düğme konu listesini açar ve kapatır. Küçük ekranda liste bilgi panelinin Konular sekmesinde açılır."
+     "t": "Konu listesini açar ve kapatır. Telefonda liste sağdaki panelin Konular sekmesindedir."
     },
     {
      "s": "#kAra",
      "b": "Konu arama",
-     "t": "Fındık, mağara, nüfus gibi bir kelime yazın; ilgili haritalar süzülür."
+     "t": "Fındık, mağara, nüfus gibi bir kelime yazın; ilgili haritalar süzülür.",
+     "tel": "konular"
     },
     {
-     "s": "#kpanel .kseg",
+     "s": [
+      "#kpanel .kseg",
+      "#kpanel .kcips"
+     ],
      "b": "Ana gruplar",
-     "t": "Genel, Tarım, Ekonomi ve Gezi ve doğa grupları konuları düzenler."
-    },
-    {
-     "s": "#kpanel .kcips",
-     "b": "Alt başlıklar",
-     "t": "Seçili grubun alt başlıkları (ör. İstatistik, İklim) burada yer alır."
+     "t": "Genel, Tarım, Ekonomi ve Gezi ve doğa. Altlarındaki başlıklar listeyi daraltır.",
+     "tel": "konular"
     },
     {
      "s": "#kpanel .kgrid",
      "b": "Konu kutuları",
-     "t": "Bir kutuya tıklayınca harita o konuya göre renklenir."
+     "t": "Bir kutuya tıklayınca harita o konuya göre renklenir.",
+     "tel": "konular"
     },
     {
      "s": "#panel",
      "b": "Sıralama",
-     "t": "İller değere göre sıralanır. Haritada bir ile tıklayınca değerini ve sırasını görürsünüz; aynı ile tekrar tıklayınca il sayfası açılır. Dönünce konu yerinde kalır."
+     "t": "İller değere göre sıralanır. Haritada bir ile dokununca değerini ve sırasını görürsünüz; yeniden dokununca il sayfası açılır.",
+     "tel": "sira"
     },
     {
      "s": "#legend",
@@ -283,7 +323,7 @@
   {
    "k": "kars",
    "ik": "⚖️",
-   "ad": "İki konuyu karşılaştırma",
+   "ad": "Karşılaştırma",
    "grup": "Haritalar",
    "ozet": "Yağış ile fındık, rakım ile sıcaklık: iki harita bir arada.",
    "giris": "İki konuyu aynı anda iki haritada görebilirsiniz. Haritalar birlikte yakınlaşır ve kayar; panel iki konu arasındaki ilişkiyi kısaca özetler.",
@@ -292,7 +332,7 @@
     {
      "s": "#mapbox",
      "b": "İki harita",
-     "t": "Bir haritayı yakınlaştırınca ya da kaydırınca diğeri de aynı yere gelir. Bir ile dokununca ikisinde de seçilir, tekrar dokununca il sayfası açılır."
+     "t": "Birini yakınlaştırınca ya da kaydırınca diğeri de aynı yere gelir. Bir ile dokununca ikisinde de seçilir."
     },
     {
      "s": ".krks",
@@ -315,14 +355,14 @@
      "t": "✕ karşılaştırmayı kapatır, ilk konu haritada kalır."
     }
    ],
-   "ipucu": "Başlatmak için bir konu açıp “Başka bir konuyla karşılaştır” düğmesine dokunun. Konu listesindeki “İki konuyu karşılaştır” düğmesi hazır örnekler de önerir. Bağlantı ve karekod karşılaştırmayı olduğu gibi açar."
+   "ipucu": "Başlatmak için bir konu açıp “Başka bir konuyla karşılaştır” düğmesine dokunun. Konu listesinde hazır örnekler de vardır."
   },
   {
    "k": "oyun",
    "ik": "🎯",
    "ad": "Oyunlar",
    "grup": "Sınıfta",
-   "ozet": "Tek kişi ya da 2–4 takım; 18 oyun ve il yapbozu.",
+   "ozet": "Tek kişi ya da 2–4 takım; 25 oyun ve il yapbozu.",
    "giris": "Oyunlar sekmesinde öğrenciler haritada doğru yeri bularak puan toplar. Önce ayarları seçin, sonra listeden bir oyun başlatın.",
    "h": "oyun",
    "bekle": 3000,
@@ -353,7 +393,7 @@
     {
      "s": "#panel .kseg",
      "b": "Oyun grupları",
-     "t": "Temel, Tarım ve ekonomi, Kültür ve gezi, Fiziki coğrafya."
+     "t": "Temel, Tarım ve ekonomi, Kültür ve gezi, Fiziki coğrafya ve Bulmaca (silüet, karışık harfler, pusula ve diğerleri)."
     },
     {
      "s": "#panel .gtlist",
@@ -396,6 +436,11 @@
      "s": "#panel .gbtns",
      "b": "İpucu, Pas, Bitir",
      "t": "İpucu bölgeyi gösterir (−5 puan), Pas soruyu sona atar, Bitir oyunu kapatır ve sonucu gösterir."
+    },
+    {
+     "s": "#panel .kilitd",
+     "b": "Haritayı sabitle",
+     "t": "Açıkken harita parmakla kaymaz, oynamak kolaylaşır. Aynı kilit her haritanın köşesinde de vardır."
     }
    ]
   },
@@ -442,16 +487,16 @@
   {
    "k": "ogretmen",
    "ik": "🍎",
-   "ad": "Öğretmen araçları ve ders modu",
+   "ad": "Öğretmen araçları",
    "grup": "Öğretmen",
    "ozet": "Hazır dersler, çalışma kâğıdı, karekod, canlı yarışma.",
-   "giris": "Öğretmen sekmesi derste ve ders dışında işinize yarayacak yedi aracı toplar. Ders modu, haritayı adım adım kendiliğinden yönlendiren hazır anlatımlar sunar.",
+   "giris": "Öğretmen sekmesi beş aracı toplar. Ders modu, haritayı adım adım kendiliğinden yönlendiren hazır anlatımlar sunar.",
    "h": "ogretmen/ders",
    "adim": [
     {
      "s": "#panel .ogrb",
-     "b": "Yedi araç",
-     "t": "Ders modu, Çalışma kâğıdı, Canlı yarışma, Karekod, Siteye ekle, Veri Ekle ve Ayarlar."
+     "b": "Beş araç",
+     "t": "Ders modu, Çalışma kâğıdı, Canlı yarışma, Karekod ve Ayarlar."
     },
     {
      "s": "#panel .list",
@@ -471,23 +516,19 @@
    "ik": "📝",
    "ad": "Çalışma kâğıdı",
    "grup": "Öğretmen",
-   "ozet": "A4, cevap anahtarlı, yazdırılabilir etkinlikler.",
-   "giris": "Çalışma kâğıdı aracı her basışta sorularını yeniden karan, A4 boyutunda etkinlik sayfaları üretir.",
+   "ozet": "33 etkinlik, A4, cevap anahtarlı; her basışta yeni sorular.",
+   "giris": "Çalışma kâğıdı aracı her basışta farklı sorularla A4 etkinlik sayfaları üretir. Son kâğıtlarda çıkan sorular geride tutulur.",
    "h": "ogretmen/kagit",
-   "boy": [
-    1400,
-    1300
-   ],
    "adim": [
     {
      "s": "#panel .kgtur",
      "b": "Etkinlik türü",
-     "t": "İl adları, plakalar, bölgeler, yer şekilleri, komşular, ürün eşleştirme, dilsiz ve isimli harita."
+     "t": "Harita, Bulmaca, Sorular, Eşleştir ve oyna gruplarından seçin. Sürpriz kitapçık her basışta üç farklı etkinlik verir."
     },
     {
      "s": "#panel .gayar",
      "b": "Kapsam ve soru sayısı",
-     "t": "Tüm Türkiye ya da bir bölge; 6, 10, 15 ya da 20 soru."
+     "t": "Tüm Türkiye ya da bir bölge seçin. “Kaç farklı kâğıt” 30 olursa her öğrenciye ayrı sorular çıkar; kâğıt numaraları cevap anahtarıyla eşleşir."
     },
     {
      "s": [
@@ -500,8 +541,12 @@
     {
      "s": "#panel .btn.big",
      "b": "Oluşturun",
-     "t": "Sayfa açılır; yazdırın ya da “PDF olarak kaydet” seçeneğiyle saklayın. Cevap anahtarı isteğe bağlıdır."
+     "t": "Sayfa açılır; yazdırın ya da “PDF olarak kaydet” seçeneğiyle saklayın. “Yeni sorular” düğmesi aynı etkinliği başka sorularla yeniler."
     }
+   ],
+   "boy": [
+    1400,
+    1300
    ]
   },
   {
@@ -515,18 +560,23 @@
    "adim": [
     {
      "s": "#panel .ogrb button.on",
-     "b": "Canlı yarışma",
-     "t": "Öğretmen sekmesinde bu aracı açın, oyunu ve soru sayısını seçip oda kurun."
+     "b": "Aracı açın",
+     "t": "Öğretmen sekmesinde Canlı yarışma’ya dokunun; oyunu, soru sayısını ve süreyi seçin."
     },
     {
-     "s": "#panel .pb > p",
-     "b": "Nasıl işler?",
-     "t": "Tahtada bir oda kodu ve karekod görünür. Öğrenciler karekodu okutup adlarını yazarak katılır."
+     "s": "#cnAc",
+     "b": "Oda açın",
+     "t": "Tahtada büyük karekod ve 6 haneli oda kodu görünür. Oda kapatılınca öğrenci adları silinir."
     },
     {
-     "s": "#panel .uyari",
-     "b": "Bir kez kurulum",
-     "t": "Bu özellik ücretsiz bir Firebase veritabanı ister. Adımlar burada yazar; adresi js/ayar.js dosyasına bir kez yazmanız yeterlidir."
+     "s": "#panel .sgd > p",
+     "b": "Öğrenciler katılır",
+     "t": "Karekodu okutup adlarını yazar, resimlerini seçer ve telefonlarını yatay çevirirler. İli seçip “Cevabı gönder”e dokunurlar."
+    },
+    {
+     "s": "#panel .cngir",
+     "b": "Kodla katılma",
+     "t": "Karekodu okutamayan öğrenci 6 haneli kodu buraya ya da Oyunlar sekmesindeki karta yazar."
     }
    ],
    "ipucu": "Öğrencilerden ad dışında bilgi alınmaz; takma ad kullanılması önerilir."
@@ -539,10 +589,6 @@
    "ozet": "Her görünüme karekod; kitaplar ve panolar için A4 sayfa.",
    "giris": "Haritada açtığınız her görünümün bir adresi vardır. Karekod aracı bu adresi karekoda çevirir; kitaba ya da panoya basılan karekod okutulunca aynı görünüm açılır.",
    "h": "ogretmen/karekod",
-   "boy": [
-    1400,
-    1080
-   ],
    "adim": [
     {
      "s": "#panel .kkt",
@@ -560,50 +606,10 @@
      "t": "İşaretlediğiniz görünümler başlıklarıyla birlikte yazdırılabilir bir sayfaya dizilir."
     }
    ],
-   "ipucu": "Siteye ekle aracı, haritayı menüsüz olarak başka bir sayfaya (ör. WordPress) yerleştirecek iframe kodunu üretir."
-  },
-  {
-   "k": "veri",
-   "ik": "➕",
-   "ad": "Kendi haritanızı oluşturun",
-   "grup": "Öğretmen",
-   "ozet": "Excel'den yapıştırın, harita kendi verinizle renklensin.",
-   "giris": "Öğretmen bölümündeki Veri Ekle aracı, TÜİK'ten ya da Excel'den aldığınız bir il tablosuyla siyasi haritayı renklendirir.",
-   "h": "ogretmen/veri",
-   "adim": [
-    {
-     "s": "#vAd",
-     "b": "Harita başlığı",
-     "t": "Haritanıza bir ad verin (ör. Fındık üretimi 2025)."
-    },
-    {
-     "s": [
-      "#vBirim",
-      "#vKaynak"
-     ],
-     "b": "Birim ve kaynak",
-     "t": "Değerin birimini ve verinin kaynağını yazın; haritanın altında görünür."
-    },
-    {
-     "s": "#vTxt",
-     "b": "Veriler",
-     "t": "Her satıra il adı (ya da plaka) ve değer yazın. Excel'den kopyaladığınız iki sütun doğrudan çalışır."
-    },
-    {
-     "s": "#panel .pb .row .btn",
-     "m": "Haritayı",
-     "b": "Haritayı oluşturun",
-     "t": "Harita renklenir ve Konular listesine “Benim” başlığıyla eklenir. “Örnek doldur” ile biçimi görebilirsiniz."
-    },
-    {
-     "s": "#panel label.btn",
-     "b": "Katman dosyası",
-     "t": "Katmanlar bu tarayıcıda saklanır; dosya olarak dışa aktarıp başka bir bilgisayara taşıyabilirsiniz."
-    }
-   ],
+   "ipucu": "Öğrenci karekodu telefonunun kamerasıyla okutur; uygulama kurması gerekmez.",
    "boy": [
     1400,
-    1150
+    1080
    ]
   },
   {
@@ -612,7 +618,7 @@
    "ad": "Ayarlar",
    "grup": "Öğretmen",
    "ozet": "Hafif mod, sesler, dil ve tahta testi.",
-   "giris": "Ayarlar Öğretmen sekmesinin son aracıdır. Yaptığınız seçimler bu tarayıcıda saklanır.",
+   "giris": "Ayarlar Öğretmen sekmesinin son aracıdır. Seçimleriniz yalnızca bu cihazdaki tarayıcıda saklanır, başka öğretmenleri etkilemez.",
    "h": "ogretmen/ayar",
    "adim": [
     {
@@ -639,14 +645,19 @@
     {
      "s": "#panel table.kv",
      "b": "Tahta testi",
-     "t": "Ekran boyutu, dokunmatik ve ses desteğini gösterir. “Ses dene” ve “Sunum modunu dene” düğmeleri aşağıdadır."
+     "t": "Ekran, dokunmatik ve ses desteğini gösterir. “Ses dene” ve “Sunum modunu dene” düğmeleri altındadır."
+    },
+    {
+     "s": "#surumBilgi",
+     "b": "Sürüm",
+     "t": "Atlasın sürüm tarihi burada yazar. Android uygulamasında “Güncellemeyi denetle” düğmesi de vardır."
     }
    ]
   },
   {
    "k": "klavye",
    "ik": "⌨️",
-   "ad": "Klavye kısayolları",
+   "ad": "Klavye ve dokunma",
    "grup": "Yardım",
    "ozet": "Fare olmadan hızlı kullanım.",
    "giris": "Harita klavyeyle de tamamen kullanılabilir.",
@@ -655,7 +666,7 @@
   {
    "k": "sss",
    "ik": "❓",
-   "ad": "Sık sorulan sorular",
+   "ad": "Sık sorulanlar",
    "grup": "Yardım",
    "ozet": "İnternet, akıllı tahta, yazdırma ve daha fazlası.",
    "giris": "En çok merak edilen konular.",

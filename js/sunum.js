@@ -32,6 +32,7 @@ function sunumBarCiz() {
   b.innerHTML = `<div class="sg"><button class="${md === 'kesfet' ? 'on' : ''}" onclick="sunumMod('kesfet')">🗺️ Siyasi</button><button class="${md === 'fiziki' ? 'on' : ''}" onclick="sunumMod('fiziki')">⛰️ Fiziki</button></div>
     <button class="${S.names && !SN.dilsiz ? 'on' : ''}" onclick="sunumAd()" title="İl adlarını göster / gizle">🏷️ İsimler</button>
     <button class="${SN.dilsiz ? 'on' : ''}" onclick="sunumDilsiz()" title="Dilsiz harita: ile dokununca adı görünür">❓ Dilsiz</button>
+    ${olcUygun() ? `<button class="${OLC.acik ? 'on' : ''}" onclick="olcAc()" title="Mesafe ölç: haritada iki ya da daha çok noktaya dokunun" aria-label="Mesafe ölç">📏</button>` : ''}
     <span class="ay"></span>
     ${[['#dc2626', 'Kırmızı'], ['#2563eb', 'Mavi'], ['#facc15', 'Fosforlu sarı']].map(([c, a]) => `<button class="kr ${k === c ? 'on' : ''}" style="--kc:${c}" onclick="kalemSec('${c}')" title="Kalem: ${a}" aria-label="Kalem: ${a}">✏️</button>`).join('')}
     <button onclick="kalemTemizle()" title="Çizimleri sil">🧽</button>
@@ -123,11 +124,11 @@ function snIlHTML(p) {
 function snIlceHTML(i) {
   const x = ILCE[i], il = IL[x.p], merk = ILCE[il.c], ilc = ILCELERI[x.p], mz = x.i === merk.i;
   const nsIl = [...ilc].sort((a, c) => (c.nf || 0) - (a.nf || 0)).findIndex(z => z.i === i) + 1, ksIl = [...ilc].sort((a, c) => c.km - a.km).findIndex(z => z.i === i) + 1;
-  const ic = x.n.filter(j => ILCE[j].p === x.p), dis = x.n.filter(j => ILCE[j].p !== x.p), uz = km(x.ll, merk.ll);
+  const ic = x.n.filter(j => ILCE[j].p === x.p), dis = x.n.filter(j => ILCE[j].p !== x.p), uz = km(x.ll, IL[x.p].mll);
   const D = KOY[i], koyl = D && D.durum === 'tamam' ? D.liste.filter(k => !k.merkez) : [];
   return snBas(BOLGELER[BOLGE_OF[il.p]].r, `<span class="snpl">${plk(il.p)}</span>${il.a} ilçesi`, esc(x.a), x.a, `<a onclick="go('il/${il.p}')">${il.a}</a> › ${esc(x.a)}`)
     + snKpi([['Nüfus', fmtShort(x.nf || 0), `ilde ${nsIl}. · TR ${R_ILCE_NF[i]}.`], ['Yüzölçümü', nf(x.km) + ' km²', `ilde ${ksIl}.`], ['Yoğunluk', nf((x.nf || 0) / x.km) + '/km²', ''], ['Köy · Mah.', `${nf(x.kc || 0)} · ${nf(x.mc || 0)}`, '']])
-    + `<div class="snkv"><div><span>İl merkezine</span><b>${mz ? 'Merkez ilçe' : '≈ ' + nf(uz) + ' km'}</b><small>${mz ? '' : YON[yon(merk.ll, x.ll)] + ' yönünde'}</small></div><div><span>İl içindeki konumu</span><b>${konumIc(x).replace(/(inde|sında)$/, '').replace(/^./, c => c.toLocaleUpperCase('tr'))}</b></div><div><span>Belediye</span><b>${nf(x.bc || 0)}</b></div><div><span>Bölge</span><b>${BOLGE_OF[il.p]}</b></div></div>`
+    + `<div class="snkv"><div><span>İl merkezine</span><b>${mz ? 'Merkez ilçe' : '≈ ' + nf(uz) + ' km'}</b><small>${mz ? '' : YON[yon(IL[x.p].mll, x.ll)] + ' yönünde'}</small></div><div><span>İl içindeki konumu</span><b>${konumIc(x).replace(/(inde|sında)$/, '').replace(/^./, c => c.toLocaleUpperCase('tr'))}</b></div><div><span>Belediye</span><b>${nf(x.bc || 0)}</b></div><div><span>Bölge</span><b>${BOLGE_OF[il.p]}</b></div></div>`
     + `<div class="snliste">`
     + snSat('🤝', 'Komşu ilçeler', ic.map(j => snChip(esc(ILCE[j].a), `go('il/${x.p}/${encodeURIComponent(ILCE[j].a)}')`)).join(''), 'kom')
     + snSat('🧭', 'Başka ildeki komşular', dis.map(j => snChip(`${esc(ILCE[j].a)} <small>${IL[ILCE[j].p].a}</small>`, `go('il/${ILCE[j].p}/${encodeURIComponent(ILCE[j].a)}')`)).join(''), 'kom')
@@ -136,7 +137,7 @@ function snIlceHTML(i) {
 }
 function snKoyHTML() {
   const i = S.ilce, x = ILCE[i], il = IL[x.p], D = KOY[i], k = D.liste[S.koy];
-  const V = koyAlanlari(i, D), h = V.hucre[S.koy], d = km(D.merkez.ll, k.ll), dIl = km(ILCE[il.c].ll, k.ll);
+  const V = koyAlanlari(i, D), h = V.hucre[S.koy], d = km(D.merkez.ll, k.ll), dIl = km(il.mll, k.ll);
   const komsu = h ? h.nb.map(j => ({ z: D.liste[j], j, d: km(k.ll, D.liste[j].ll) })).sort((a, c) => a.d - c.d) : [];
   const yakin = D.liste.map((z, j) => ({ z, j, d: km(k.ll, z.ll) })).filter(o => o.j !== S.koy && !komsu.some(c => c.j === o.j)).sort((a, c) => a.d - c.d).slice(0, 8);
   const f1 = v => v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });

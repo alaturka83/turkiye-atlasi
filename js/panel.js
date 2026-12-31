@@ -1,7 +1,7 @@
 /* Türkiye Atlası — yan panel: Türkiye, il, ilçe (klasik betik; tüm dosyalar ortak küresel kapsamı paylaşır, index.html sırasıyla yüklenir) */
 /* ================= PANEL ================= */
 const panelEl = $('#panel');
-const KAYNAK = 'Nüfus, köy ve mahalle sayıları: TÜİK MEDAS / ADNKS 2025 (turkiye-api derlemesi, MIT). Yüzölçümü: MSB Harita Genel Müdürlüğü. Sınırlar: geoBoundaries (CC BY 4.0). Koordinat ve uzaklıklar harita geometrisinden hesaplanmış yaklaşık değerlerdir. Ürün haritaları öne çıkan üretici illeri gösteren genel bilgilerdir. Fiziki harita yükseltisi: AWS Terrain Tiles (SRTM, GMTED, ETOPO1; Mapzen/AWS Open Data). İkonlar: Microsoft Fluent Emoji (MIT lisansı).';
+const KAYNAK = 'Nüfus, köy ve mahalle sayıları: TÜİK MEDAS / ADNKS 2025 (turkiye-api derlemesi, MIT). Yüzölçümü: MSB Harita Genel Müdürlüğü. Sınırlar: geoBoundaries (CC BY 4.0). İl ve ilçe merkezleri: GeoNames (CC BY 4.0). Karayolu uzaklıkları: Karayolları Genel Müdürlüğü il mesafe cetveli, 3 Mart 2026 (turkpidya.com derlemesi, CC BY 4.0). Koordinat ve uzaklıklar harita geometrisinden hesaplanmış yaklaşık değerlerdir. Ürün haritaları öne çıkan üretici illeri gösteren genel bilgilerdir. Fiziki harita yükseltisi: AWS Terrain Tiles (SRTM, GMTED, ETOPO1; Mapzen/AWS Open Data). İkonlar: Microsoft Fluent Emoji (MIT lisansı).';
 function ptab(t) { S.ptab = t; panel(); const b = panelEl.querySelector('.pb'); if (b) b.scrollTop = 0; }
 function shell(o) {
   const tabs = o.tabs ? `<div class="seg">${o.tabs.map(([k, ad]) => `<button class="${k === o.cur ? 'on' : ''}" onclick="ptab('${k}')">${ad}</button>`).join('')}</div>` : '<div style="height:14px"></div>';
@@ -161,7 +161,7 @@ function panelIlce(i) {
   const disG = {}; dis.forEach(j => { const z = ILCE[j]; (disG[z.p] = disG[z.p] || []).push(z.a); });
   const disMetni = Object.entries(disG).map(([p, a]) => `${gen(IL[p].a)} ${liste(a)} ${a.length > 1 ? 'ilçeleri' : 'ilçesi'}`);
   const merkezde = x.i === merk.i;
-  const uz = km(x.ll, merk.ll), yy = yon(merk.ll, x.ll);
+  const uz = km(x.ll, il.mll), yy = yon(il.mll, x.ll);
   const KD = KOY[i];
   const tabs = [['kunye', 'Künye'], ['koyler', `Köyler${KD && KD.durum === 'tamam' ? ' (' + KD.liste.length + ')' : ''}`], ['konum', 'Nerede?'], ['komsu', `Komşular (${x.n.length})`]];
   const cur = curTab(tabs, 'kunye');

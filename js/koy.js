@@ -365,7 +365,7 @@ function koyOzet(i) {
 function panelKoy() {
   const i = S.ilce, x = ILCE[i], il = IL[x.p], D = KOY[i], k = D.liste[S.koy];
   const V = koyAlanlari(i, D), h = V.hucre[S.koy];
-  const d = km(D.merkez.ll, k.ll), yy = yon(D.merkez.ll, k.ll), dIl = km(ILCE[il.c].ll, k.ll);
+  const d = km(D.merkez.ll, k.ll), yy = yon(D.merkez.ll, k.ll), dIl = km(il.mll, k.ll);
   const yakin = D.liste.map((z, j) => ({ z, j, d: km(k.ll, z.ll) })).filter(o => o.j !== S.koy).sort((a, b) => a.d - b.d).slice(0, 6);
   const komsu = h ? h.nb.map(j => ({ z: D.liste[j], j, d: km(k.ll, D.liste[j].ll) })).sort((a, b) => a.d - b.d) : [];
   eslestir(i); const rr = k.r !== undefined ? resmi(i)[k.r] : null; if (rr) { k.nf = rr.nf; k.nfy = 'TÜİK ADNKS 2025'; if (rr.pk && !k.pk) k.pk = rr.pk; }

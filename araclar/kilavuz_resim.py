@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Kullanım kılavuzunun ekran görüntülerini ve data/kilavuz.js dosyasını üretir.
-Kullanım:  python3 araclar/kilavuz_resim.py
+Kullanım:  python3 araclar/kilavuz_resim.py              (bütün bölümler)
+           python3 araclar/kilavuz_resim.py mesafe basla  (yalnız bu bölümler; ötekilerin görüntüsü değişmez)
 Gerekenler: pip install playwright pillow  ve  python3 -m playwright install chromium
 - araclar/kilavuz_icerik.json dosyasındaki her bölümü gerçek uygulamada açar,
 - ekran görüntüsünü img/kilavuz/<bölüm>.webp olarak kaydeder,
@@ -34,11 +35,17 @@ OLC = """(adimlar) => adimlar.map(a => {
   return [y(x1 / vw), y(y1 / vh), y((x2 - x1) / vw), y((y2 - y1) / vh)];
 })"""
 
-hatalar = []
+secili, hatalar = set(sys.argv[1:]), []
+_e = open(os.path.join(K, 'data', 'kilavuz.js'), encoding='utf8').read()
+ESKI = {b['k']: b for b in json.loads(_e[_e.index('{'):_e.rindex('}') + 1])['bolumler']}
 with sync_playwright() as p:
     br = p.chromium.launch()
     for b in icerik['bolumler']:
         if b.get('ozel'): continue
+        if secili and b['k'] not in secili and 'resim' in ESKI.get(b['k'], {}):
+            e = ESKI[b['k']]; b['boy'], b['resim'] = e['boy'], e['resim']
+            for a, x in zip(b['adim'], e['adim']): a['kutu'] = x.get('kutu')
+            continue
         bw, bh = b.get('boy', [W, H])
         pg = br.new_page(viewport={'width': bw, 'height': bh}, device_scale_factor=1.5)
         pg.add_init_script("try{localStorage.setItem('tatlas_hafif_sor','1');localStorage.setItem('tatlas_kilavuz_gordu','1')}catch(e){}")

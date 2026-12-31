@@ -56,6 +56,7 @@ function paint() {
   fizPaint();
   komsuGoster();
   krPaint();
+  olcDenetle();
   document.body.dataset.m = S.game ? 'oyun' : S.mode; document.body.dataset.k = S.layer && S.view === 'tr' ? 1 : 0;
 }
 // koyu zeminde yazı beyaz olur
@@ -105,7 +106,7 @@ function fontSize() { // ekranda sabit piksel boyutu
   const px = z * (S.view === 'tr' ? Math.max(7.5, Math.min(12, u / 125)) : (u < 600 ? 11.5 : 14));
   return px / k;
 }
-function rescaleLabels() { fitLabels(fontSize()); koyBoyut(); noktaBoyut(); fizBoyut(); kesitBoyut(); komsuBoyut(); sunumBoyut(); krBoyut(); }
+function rescaleLabels() { fitLabels(fontSize()); koyBoyut(); noktaBoyut(); fizBoyut(); kesitBoyut(); komsuBoyut(); sunumBoyut(); krBoyut(); olcBoyut(); }
 
 function legend() {
   const lg = $('#legend'); const L = S.view === 'tr' ? S.layer : null;
@@ -246,6 +247,7 @@ svg.addEventListener('click', e => {
   if (CN.rol === 'ogrenci') { if (t.classList.contains('il')) canliCevap(+t.dataset.p); return; }
   if (cnTahta() && ['soru', 'cevap'].includes(CN.veri.durum)) return; // yarışma sürerken tahtadaki haritaya dokunmak ekranı değiştirmesin
   if (KS.acik && fizAktif()) { kesitTik(e); return; }
+  if (OLC.acik) { olcTik(e); return; }
   if (SN.dilsiz && !S.game && S.view === 'tr' && t.classList.contains('il')) { sunumIlGoster(+t.dataset.p); return; }
   if (S.game) { if (t.classList.contains('il')) gameClick(+t.dataset.p, t, e); return; }
   if (!fizAktif()) { const c = t.classList; if (c.contains('koy') || c.contains('koyl') || c.contains('kalan')) SFX.klik('koy'); else if (c.contains('ilce')) SFX.klik('ilce'); else if (c.contains('il')) SFX.klik('il'); }
@@ -291,6 +293,7 @@ function hideTip() { tip.style.display = 'none'; }
 svg.addEventListener('mousemove', e => {
   if (performance.now() - kSon < 1200) { hideTip(); return; } // dokunmada ipucu kutusu çıkmaz; iPhone'da ilk dokunuşu yutuyordu
   if (drag && moved) return;
+  if (OLC.acik) return; // ölçerken ipucunu mesafe aracı yazar
   const t = e.target; let h = '';
   if (S.game || CN.rol === 'ogrenci' || cnTahta()) { hideTip(); return; } // oyunda ve canlı yarışmada il adı ipucu olarak çıkmaz
   if (fizAktif()) h = fizTip(e, t);

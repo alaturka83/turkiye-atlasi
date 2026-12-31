@@ -69,6 +69,7 @@
       if (document.querySelector('#kilavuz.acik')) { kilavuzKapat(); return 'tamam'; }
       const dl = document.querySelector('#dlMenu.open'); if (dl) { dl.classList.remove('open'); return 'tamam'; }
       if (KS.acik) { kesitKapat(); return 'tamam'; }
+      if (OLC.acik) { olcKapat(); return 'tamam'; }
       if (S.view === 'ilce') { go('il/' + S.il); return 'tamam'; }
       if (S.view === 'il') { go(''); return 'tamam'; }
       if (SN.acik) { sunumKapat(); return 'tamam'; }
